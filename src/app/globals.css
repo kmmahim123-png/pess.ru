@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Royal Navy Executive Academic Palette (Default Light Mode) */
+    --background: 216 33% 97%;        /* #F4F7FB Crisp Soft Cool Canvas */
+    --foreground: 215 30% 14%;        /* #182230 Crisp Charcoal Navy Ink */
+    --card: 0 0% 100%;                /* #FFFFFF Pure Floating Card */
+    --card-foreground: 215 30% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 30% 14%;
+    --primary: 211 82% 29%;           /* #0D4785 Deep Royal Navy */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 33% 95%;         /* #EDF2F8 Soft Container */
+    --secondary-foreground: 211 82% 29%;
+    --muted: 215 28% 95%;
+    --muted-foreground: 215 14% 43%;
+    --accent: 213 42% 94%;
+    --accent-foreground: 211 82% 29%;
+    --destructive: 348 86% 56%;       /* #F45B7A / Vivid Coral Red */
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 25% 90%;            /* #E0E7F0 Hairline Border */
+    --input: 216 22% 85%;
+    --ring: 211 82% 29%;
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    --background: 214 38% 8%;
+    --foreground: 210 25% 95%;
+    --card: 214 34% 11%;
+    --card-foreground: 210 25% 95%;
+    --popover: 214 34% 11%;
+    --popover-foreground: 210 25% 95%;
+    --primary: 208 62% 58%;
+    --primary-foreground: 214 45% 8%;
+    --secondary: 214 28% 16%;
+    --secondary-foreground: 210 25% 95%;
+    --muted: 214 28% 15%;
+    --muted-foreground: 214 14% 66%;
+    --accent: 214 28% 17%;
+    --accent-foreground: 210 25% 95%;
+    --destructive: 0 72% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 24% 19%;
+    --input: 214 24% 21%;
+    --ring: 208 62% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    @apply bg-background text-foreground antialiased selection:bg-primary/15;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.018em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient-shadow {
+  box-shadow: 0 6px 22px rgba(13, 71, 133, 0.06);
+}
+
+.dark .ambient-shadow {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+
+.floating-card {
+  box-shadow: 0 10px 32px rgba(13, 71, 133, 0.10), 0 2px 8px rgba(13, 71, 133, 0.05);
+}
+
+.dark .floating-card {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+}

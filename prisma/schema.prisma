@@ -1,0 +1,409 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  CR
+}
+
+enum OtpPurpose {
+  REGISTER
+  RESET
+}
+
+enum DayOfWeek {
+  SUN
+  MON
+  TUE
+  WED
+  THU
+}
+
+enum ScheduleChangeType {
+  CANCEL
+  RESCHEDULE
+  EXTRA
+}
+
+enum AssessmentType {
+  INCOURSE
+  TUTORIAL
+  ASSIGNMENT
+  PRESENTATION
+}
+
+enum DutyCategory {
+  EXAM_COMMITTEE
+  INVIGILATION
+  SCRIPT_DEADLINE
+  MEETING
+  VIVA
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id              String   @id @default(cuid())
+  phone           String   @unique
+  passwordHash    String
+  name            String
+  role            Role     @default(TEACHER)
+  designation     String?
+  department      String   @default("Physical Education and Sports Science")
+  batchId         String?
+  batch           Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  isVerified      Boolean  @default(true)
+  reminderMinutes Int      @default(20)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  pushSubscriptions  PushSubscription[]
+  courses            Course[]
+  routineSlots       RoutineSlot[]
+  scheduleChanges    ScheduleChange[]
+  studyMaterials     StudyMaterial[]
+  attendanceSessions AttendanceSession[]
+  duties             FacultyDuty[]
+  thesisStudents     ThesisStudent[]
+  sentMessages       Message[]           @relation("SentMessages")
+  receivedMessages   Message[]           @relation("ReceivedMessages")
+  notifications      NotificationLog[]
+  reportedIssues     RoomIssue[]
+
+  @@index([role])
+  @@index([batchId])
+}
+
+model OtpVerification {
+  id                String     @id @default(cuid())
+  phone             String
+  otpHash           String
+  purpose           OtpPurpose
+  role              Role?
+  batchId           String?
+  expiresAt         DateTime
+  attempts          Int        @default(0)
+  verified          Boolean    @default(false)
+  verificationToken String?    @unique
+  createdAt         DateTime   @default(now())
+
+  @@index([phone, purpose, createdAt])
+}
+
+model PushSubscription {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  deviceType String   @default("web")
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Batch {
+  id           String   @id @default(cuid())
+  name         String
+  session      String
+  yearSemester String
+  createdAt    DateTime @default(now())
+
+  users              User[]
+  courses            Course[]
+  routineSlots       RoutineSlot[]
+  scheduleChanges    ScheduleChange[]
+  students           Student[]
+  attendanceSessions AttendanceSession[]
+}
+
+model Room {
+  id           String   @id @default(cuid())
+  roomNumber   String   @unique
+  building     String
+  capacity     Int      @default(60)
+  hasProjector Boolean  @default(true)
+  isLab        Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  routineSlots    RoutineSlot[]
+  scheduleChanges ScheduleChange[]
+  issues          RoomIssue[]
+}
+
+model Course {
+  id                     String   @id @default(cuid())
+  code                   String
+  title                  String
+  credits                Float    @default(4.0)
+  batchId                String
+  batch                  Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  teacherId              String
+  teacher                User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  syllabusTopics         Json     @default("[]")
+  attendanceMaxMarks     Float    @default(10)
+  collegiateThreshold    Float    @default(75)
+  nonCollegiateThreshold Float    @default(60)
+  createdAt              DateTime @default(now())
+
+  routineSlots       RoutineSlot[]
+  scheduleChanges    ScheduleChange[]
+  materials          StudyMaterial[]
+  attendanceSessions AttendanceSession[]
+  assessments        Assessment[]
+  messages           Message[]
+  roomIssues         RoomIssue[]
+
+  @@index([batchId])
+  @@index([teacherId])
+  @@index([code])
+}
+
+model RoutineSlot {
+  id                   String    @id @default(cuid())
+  courseId             String
+  course               Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId            String
+  teacher              User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  batchId              String
+  batch                Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  roomId               String
+  room                 Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  dayOfWeek            DayOfWeek
+  startTime            String
+  endTime              String
+  reminderLastSentDate String?
+  createdAt            DateTime  @default(now())
+
+  scheduleChanges ScheduleChange[]
+
+  @@index([dayOfWeek])
+  @@index([teacherId])
+  @@index([batchId])
+  @@index([roomId])
+}
+
+model ScheduleChange {
+  id                 String             @id @default(cuid())
+  routineSlotId      String?
+  routineSlot        RoutineSlot?       @relation(fields: [routineSlotId], references: [id], onDelete: SetNull)
+  courseId           String
+  course             Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId          String
+  teacher            User               @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  batchId            String
+  batch              Batch              @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  roomId             String?
+  room               Room?              @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  type               ScheduleChangeType
+  originalDate       DateTime?
+  targetDate         DateTime
+  newStartTime       String?
+  newEndTime         String?
+  reason             String?
+  smsSent            Boolean            @default(false)
+  crAcknowledgedAt   DateTime?
+  acknowledgedByName String?
+  reminderSent       Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+
+  @@index([targetDate])
+  @@index([originalDate])
+  @@index([batchId])
+  @@index([teacherId])
+  @@index([roomId])
+}
+
+model StudyMaterial {
+  id               String   @id @default(cuid())
+  courseId         String
+  course           Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId        String
+  teacher          User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  title            String
+  topic            String?
+  originalFileName String
+  originalFileUrl  String
+  pdfFileUrl       String?
+  fileType         String
+  fileSize         Int      @default(0)
+  conversionMethod String?
+  sessionYear      String
+  reusedFromId     String?
+  createdAt        DateTime @default(now())
+
+  @@index([courseId])
+  @@index([teacherId])
+  @@index([sessionYear])
+}
+
+model Student {
+  id         String   @id @default(cuid())
+  rollNumber String
+  name       String
+  batchId    String
+  batch      Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  attendanceRecords AttendanceRecord[]
+  assessmentMarks   AssessmentMark[]
+
+  @@unique([batchId, rollNumber])
+  @@index([batchId])
+}
+
+model AttendanceSession {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId    String
+  teacher      User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  batchId      String
+  batch        Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  date         DateTime
+  topic        String?
+  sessionLabel String   @default("Lecture")
+  createdAt    DateTime @default(now())
+
+  records AttendanceRecord[]
+
+  @@index([courseId, date])
+  @@index([batchId])
+}
+
+model AttendanceRecord {
+  id        String            @id @default(cuid())
+  sessionId String
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  isPresent Boolean           @default(true)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+}
+
+model Assessment {
+  id        String         @id @default(cuid())
+  courseId  String
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  type      AssessmentType @default(INCOURSE)
+  maxMarks  Float
+  examDate  DateTime?
+  createdAt DateTime       @default(now())
+
+  marks AssessmentMark[]
+
+  @@index([courseId])
+}
+
+model AssessmentMark {
+  id            String     @id @default(cuid())
+  assessmentId  String
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  marksObtained Float
+  remarks       String?
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([assessmentId, studentId])
+  @@index([studentId])
+}
+
+model FacultyDuty {
+  id           String       @id @default(cuid())
+  teacherId    String
+  teacher      User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  category     DutyCategory
+  title        String
+  description  String?
+  dueDateTime  DateTime
+  location     String?
+  isCompleted  Boolean      @default(false)
+  reminderSent Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  @@index([teacherId, dueDateTime])
+}
+
+model ThesisStudent {
+  id            String    @id @default(cuid())
+  teacherId     String
+  teacher       User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  studentName   String
+  rollNumber    String
+  batchName     String
+  topicTitle    String
+  status        String    @default("PROPOSAL")
+  nextMeetingAt DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([teacherId])
+}
+
+model Message {
+  id         String    @id @default(cuid())
+  courseId   String
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  content    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([courseId, createdAt])
+  @@index([receiverId, readAt])
+}
+
+model NotificationLog {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  body             String
+  type             String
+  link             String?
+  scheduleChangeId String?
+  isUrgent         Boolean  @default(false)
+  isRead           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+model RoomIssue {
+  id             String      @id @default(cuid())
+  roomId         String
+  room           Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reportedById   String
+  reportedBy     User        @relation(fields: [reportedById], references: [id], onDelete: Cascade)
+  courseId       String?
+  course         Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  category       String
+  description    String
+  status         IssueStatus @default(OPEN)
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@index([status, createdAt])
+  @@index([roomId])
+}

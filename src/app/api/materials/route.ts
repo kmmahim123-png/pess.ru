@@ -1,0 +1,339 @@
+import { NextResponse } from "next/server";
+import fs from "fs/promises";
+import path from "path";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { convertOfficeToPdf } from "@/lib/pdf-converter";
+import { notifyBatchCRs } from "@/lib/push";
+
+const ALLOWED_EXTENSIONS = new Set([".pdf", ".pptx", ".ppt", ".docx", ".doc"]);
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25MB
+
+function getMaterialsStorageDir() {
+  return path.join(process.cwd(), "storage", "materials");
+}
+
+export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const courseId = searchParams.get("courseId");
+  const sessionYear = searchParams.get("sessionYear");
+
+  const where: Record<string, unknown> = {};
+  if (user.role === "CR") {
+    if (!user.batchId) {
+      return NextResponse.json({ ok: true, materials: [], reusableArchive: [] });
+    }
+    where.course = { batchId: user.batchId };
+  }
+  if (courseId) where.courseId = courseId;
+  if (sessionYear) where.sessionYear = sessionYear;
+
+  const materials = await prisma.studyMaterial.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      course: {
+        include: { batch: true },
+      },
+      teacher: {
+        select: { id: true, name: true, designation: true },
+      },
+    },
+  });
+
+  // Fetch reusable previous-session slides for teachers/admins
+  let reusableArchive: typeof materials = [];
+  if (user.role === "TEACHER" || user.role === "ADMIN") {
+    reusableArchive = await prisma.studyMaterial.findMany({
+      where:
+        user.role === "TEACHER"
+          ? { teacherId: user.id }
+          : {},
+      orderBy: { createdAt: "desc" },
+      take: 60,
+      include: {
+        course: { include: { batch: true } },
+        teacher: { select: { id: true, name: true, designation: true } },
+      },
+    });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    materials,
+    reusableArchive,
+  });
+}
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user || (user.role !== "TEACHER" && user.role !== "ADMIN")) {
+    return NextResponse.json(
+      { ok: false, error: "Only Teachers and Admins can upload or reuse materials" },
+      { status: 403 }
+    );
+  }
+
+  const contentType = req.headers.get("content-type") || "";
+
+  // Branch A: 1-Click Year-over-Year Reuse from Previous Session (JSON)
+  if (contentType.includes("application/json")) {
+    let body: { action?: unknown; targetCourseId?: unknown; materialIds?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
+    }
+    if (body.action !== "reuse") {
+      return NextResponse.json({ ok: false, error: "Unsupported action" }, { status: 400 });
+    }
+
+    const targetCourseId = String(body.targetCourseId || "");
+    const materialIds: string[] = Array.isArray(body.materialIds)
+      ? body.materialIds.map((x) => String(x))
+      : [];
+
+    if (!targetCourseId || !materialIds.length) {
+      return NextResponse.json(
+        { ok: false, error: "Target course and at least one slide are required" },
+        { status: 400 }
+      );
+    }
+
+    const targetCourse = await prisma.course.findUnique({
+      where: { id: targetCourseId },
+      include: { batch: true },
+    });
+    if (!targetCourse) {
+      return NextResponse.json({ ok: false, error: "Target course not found" }, { status: 404 });
+    }
+    if (user.role === "TEACHER" && targetCourse.teacherId !== user.id) {
+      return NextResponse.json(
+        { ok: false, error: "You can only reuse slides into your own assigned courses" },
+        { status: 403 }
+      );
+    }
+
+    const sources = await prisma.studyMaterial.findMany({
+      where:
+        user.role === "TEACHER"
+          ? { id: { in: materialIds }, teacherId: user.id }
+          : { id: { in: materialIds } },
+    });
+
+    const cloned = [];
+    for (const src of sources) {
+      const copy = await prisma.studyMaterial.create({
+        data: {
+          courseId: targetCourse.id,
+          teacherId: user.id,
+          title: src.title.replace(/\s*\(\d{4}-\d{2}\s*Archive\)/i, ""),
+          topic: src.topic,
+          originalFileName: src.originalFileName,
+          originalFileUrl: src.originalFileUrl,
+          pdfFileUrl: src.pdfFileUrl,
+          fileType: src.fileType,
+          fileSize: src.fileSize,
+          conversionMethod: src.conversionMethod,
+          sessionYear: targetCourse.batch.session,
+          reusedFromId: src.id,
+        },
+      });
+      cloned.push(copy);
+    }
+
+    if (cloned.length > 0) {
+      await notifyBatchCRs({
+        batchId: targetCourse.batchId,
+        title: `📚 ${cloned.length} Study Material(s) Shared — ${targetCourse.code}`,
+        body: `${user.name} shared ${cloned.length} lecture slide(s) for ${targetCourse.title}. Ready for PDF download!`,
+        type: "SLIDE_UPLOAD",
+        url: "/dashboard/materials",
+        isUrgent: false,
+      });
+    }
+
+    return NextResponse.json({ ok: true, reusedCount: cloned.length, materials: cloned });
+  }
+
+  // Branch B: File Upload + Server-Side Auto-PDF Conversion (multipart/form-data)
+  try {
+    const formData = await req.formData();
+    const file = formData.get("file") as File | null;
+    const courseId = String(formData.get("courseId") || "");
+    const title = String(formData.get("title") || "").trim();
+    const topic = String(formData.get("topic") || "").trim();
+
+    if (!file || !courseId || !title) {
+      return NextResponse.json(
+        { ok: false, error: "Course, Lecture Title, and File are required" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json(
+        { ok: false, error: "Uploaded file is empty (0 bytes)" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { ok: false, error: "File exceeds maximum allowed size (25 MB)" },
+        { status: 413 }
+      );
+    }
+
+    const ext = path.extname(file.name).toLowerCase();
+    if (!ALLOWED_EXTENSIONS.has(ext)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Unsupported file format. Upload .pptx, .ppt, .docx, .doc, or .pdf",
+        },
+        { status: 400 }
+      );
+    }
+
+    const course = await prisma.course.findUnique({
+      where: { id: courseId },
+      include: { batch: true },
+    });
+    if (!course) {
+      return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
+    }
+    if (user.role === "TEACHER" && course.teacherId !== user.id) {
+      return NextResponse.json(
+        { ok: false, error: "You can only upload study materials to your own assigned courses" },
+        { status: 403 }
+      );
+    }
+
+    const uploadDir = getMaterialsStorageDir();
+    await fs.mkdir(uploadDir, { recursive: true });
+
+    const safeStem = file.name
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "-")
+      .slice(0, 60);
+    const uniqueBase = `${Date.now()}-${safeStem}`;
+    const savedFileName = `${uniqueBase}${ext}`;
+    const savedFilePath = path.join(uploadDir, savedFileName);
+
+    const bytes = Buffer.from(await file.arrayBuffer());
+    await fs.writeFile(savedFilePath, bytes);
+
+    const originalFileUrl = `/api/materials/file/${savedFileName}`;
+    let pdfFileUrl: string | null = ext === ".pdf" ? originalFileUrl : null;
+    let conversionMethod = "native-pdf";
+
+    if (ext !== ".pdf") {
+      const conversion = await convertOfficeToPdf({
+        inputPath: savedFilePath,
+        outDir: uploadDir,
+        title,
+        courseCode: course.code,
+      });
+      conversionMethod = conversion.method;
+      if (conversion.converted && conversion.pdfFilePath) {
+        pdfFileUrl = `/api/materials/file/${path.basename(conversion.pdfFilePath)}`;
+      }
+    }
+
+    const created = await prisma.studyMaterial.create({
+      data: {
+        courseId: course.id,
+        teacherId: user.id,
+        title,
+        topic: topic || null,
+        originalFileName: file.name,
+        originalFileUrl,
+        pdfFileUrl,
+        fileType: ext.replace(".", ""),
+        fileSize: bytes.length,
+        conversionMethod,
+        sessionYear: course.batch.session,
+      },
+      include: {
+        course: { include: { batch: true } },
+        teacher: { select: { id: true, name: true } },
+      },
+    });
+
+    // Notify Batch CR(s) with direct link to newly converted PDF
+    await notifyBatchCRs({
+      batchId: course.batchId,
+      title: `📄 New Lecture Slide Uploaded — ${course.code}`,
+      body: `${user.name} uploaded "${title}" (${
+        pdfFileUrl ? "Auto-PDF Ready" : ext.toUpperCase()
+      }). Tap to download for ${course.batch.name}.`,
+      type: "SLIDE_UPLOAD",
+      url: pdfFileUrl || "/dashboard/materials",
+      isUrgent: false,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      material: created,
+      conversionMethod,
+    });
+  } catch (err) {
+    console.error("[materials upload error]:", err);
+    return NextResponse.json(
+      { ok: false, error: "Failed to upload and convert study material" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  const user = await getCurrentUser();
+  if (!user || (user.role !== "TEACHER" && user.role !== "ADMIN")) {
+    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ ok: false, error: "Material id required" }, { status: 400 });
+  }
+
+  const mat = await prisma.studyMaterial.findUnique({ where: { id } });
+  if (!mat) {
+    return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
+  }
+  if (user.role === "TEACHER" && mat.teacherId !== user.id) {
+    return NextResponse.json({ ok: false, error: "Not owner" }, { status: 403 });
+  }
+
+  await prisma.studyMaterial.delete({ where: { id } });
+
+  // Clean up orphaned files from disk if no other StudyMaterial record references them
+  const candidateUrls = Array.from(
+    new Set([mat.originalFileUrl, mat.pdfFileUrl].filter((u): u is string => Boolean(u)))
+  );
+  for (const url of candidateUrls) {
+    const stillReferenced = await prisma.studyMaterial.count({
+      where: {
+        OR: [{ originalFileUrl: url }, { pdfFileUrl: url }],
+      },
+    });
+    if (stillReferenced === 0 && url.startsWith("/api/materials/file/")) {
+      const safeName = path.basename(url);
+      if (safeName && !safeName.includes("..")) {
+        const storagePath = path.join(getMaterialsStorageDir(), safeName);
+        const legacyPath = path.join(process.cwd(), "public", "uploads", "materials", safeName);
+        await fs.unlink(storagePath).catch(() => {});
+        await fs.unlink(legacyPath).catch(() => {});
+      }
+    }
+  }
+
+  return NextResponse.json({ ok: true });
+}
