@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    /* Royal Navy Executive Academic Palette (Default Light Mode) */
-    --background: 216 33% 97%;        /* #F4F7FB Crisp Soft Cool Canvas */
-    --foreground: 215 30% 14%;        /* #182230 Crisp Charcoal Navy Ink */
-    --card: 0 0% 100%;                /* #FFFFFF Pure Floating Card */
+    /* PESS Rajshahi Editorial & Royal Navy Palette (Default Light Mode) */
+    --background: 216 33% 97%;        /* #F7F9FC Crisp Alabaster Canvas */
+    --foreground: 215 30% 14%;        /* #182230 Charcoal Navy Ink */
+    --card: 0 0% 100%;                /* #FFFFFF Pure Layered Paper */
     --card-foreground: 215 30% 14%;
     --popover: 0 0% 100%;
     --popover-foreground: 215 30% 14%;
-    --primary: 211 82% 29%;           /* #0D4785 Deep Royal Navy */
+    --primary: 213 78% 20%;           /* #0B2E59 Deep RU Royal Navy */
     --primary-foreground: 0 0% 100%;
     --secondary: 215 33% 95%;         /* #EDF2F8 Soft Container */
     --secondary-foreground: 211 82% 29%;
@@ -19,12 +19,12 @@
     --muted-foreground: 215 14% 43%;
     --accent: 213 42% 94%;
     --accent-foreground: 211 82% 29%;
-    --destructive: 348 86% 56%;       /* #F45B7A / Vivid Coral Red */
+    --destructive: 348 86% 56%;       /* #F45B7A Coral Red */
     --destructive-foreground: 0 0% 100%;
     --border: 216 25% 90%;            /* #E0E7F0 Hairline Border */
     --input: 216 22% 85%;
     --ring: 211 82% 29%;
-    --radius: 0.875rem;
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -50,6 +50,10 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -61,7 +65,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-    letter-spacing: -0.018em;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -70,19 +74,110 @@
 }
 
 .ambient-shadow {
-  box-shadow: 0 6px 22px rgba(13, 71, 133, 0.06);
+  box-shadow: 0 4px 20px -2px rgba(11, 46, 89, 0.06), 0 2px 6px -1px rgba(11, 46, 89, 0.04);
 }
 
 .dark .ambient-shadow {
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.34);
 }
 
 .floating-card {
-  box-shadow: 0 10px 32px rgba(13, 71, 133, 0.10), 0 2px 8px rgba(13, 71, 133, 0.05);
+  box-shadow: 0 12px 34px -6px rgba(11, 46, 89, 0.11), 0 3px 10px -2px rgba(11, 46, 89, 0.05);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
 }
 
 .dark .floating-card {
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.44);
+}
+
+/* Editorial architectural 3D depth cards & kinetic motion */
+.editorial-card {
+  background: hsl(var(--card));
+  border: 1px solid rgba(11, 46, 89, 0.09);
+  box-shadow: 0 4px 20px -2px rgba(11, 46, 89, 0.06), 0 2px 6px -1px rgba(11, 46, 89, 0.04);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 280ms ease;
+}
+
+.editorial-card:hover {
+  box-shadow: 0 16px 36px -8px rgba(11, 46, 89, 0.12), 0 4px 12px -2px rgba(11, 46, 89, 0.05);
+  border-color: rgba(11, 46, 89, 0.18);
+}
+
+.dark .editorial-card {
+  border-color: hsl(var(--border));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Subtle architectural blueprint grid background */
+.editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(11, 46, 89, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 46, 89, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes floatDelayed {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes workspaceEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pulseWave {
+  0% {
+    stroke-dashoffset: 320;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 7.5s ease-in-out infinite;
+}
+
+.animate-workspace-enter {
+  animation: workspaceEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-wave {
+  stroke-dasharray: 320;
+  animation: pulseWave 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-workspace-enter,
+  .animate-pulse-wave {
+    animation: none !important;
+  }
 }
 
 ::-webkit-scrollbar {

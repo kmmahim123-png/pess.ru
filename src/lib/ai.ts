@@ -120,10 +120,13 @@ export async function runMultimodalAiJson<T>(
         model: status.model,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         input: inputParts as any,
+        generation_config: {
+          thinking_level: "minimal",
+        },
         response_format: {
           type: "text",
           mime_type: "application/json",
-        } as never,
+        },
         store: false,
       });
 

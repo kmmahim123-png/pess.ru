@@ -37,6 +37,18 @@ export async function GET() {
   return NextResponse.json({ ok: true, ai: getAiConfigStatus() });
 }
 
+function parseTo24Hour(rawTime: string, mer?: string): string {
+  const [hStr, mStr] = rawTime.split(":");
+  let h = Number(hStr);
+  const m = Number(mStr || 0);
+  const flag = (mer || "").toUpperCase();
+  if (flag === "PM" && h < 12) h += 12;
+  if (flag === "AM" && h === 12) h = 0;
+  // Standard RU afternoon convention if 01:00–05:00 written without AM/PM
+  if (!flag && h >= 1 && h <= 5) h += 12;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 function smartLocalFallbackParser(
   rawText: string,
   mode: string,
@@ -62,61 +74,164 @@ function smartLocalFallbackParser(
   }
 
   const dayRegex = /\b(SUN|MON|TUE|WED|THU|SUNDAY|MONDAY|TUESDAY|WEDNESDAY|THURSDAY)\b/i;
-  const timeRegex = /(\d{1,2}:\d{2})\s*[-–to]+\s*(\d{1,2}:\d{2})/i;
+  const timeRegex =
+    /(\d{1,2}:\d{2})\s*(AM|PM)?\s*[-–to]+\s*(\d{1,2}:\d{2})\s*(AM|PM)?/i;
   const codeRegex = /\b((?:PESS[-\s]?)?\d{3,4}(?::\s*[A-Za-z()]+)?)\b/;
-  const batchRegex = /\b(1Y2S|2Y1S|3Y1S|4Y1S|MSc|1st Year|2nd Year|3rd Year|4th Year|Master'?s)\b/i;
-  const teacherCodeRegex = /\b(MR|RI|RKR|HBH|FRO|MAR|JH|MAA|ARS|KMH|MSR|NIM|RK2|MMU|RL|TBA)\b/;
+  const batchRegex =
+    /\b(1Y2S|2Y1S|3Y1S|4Y1S|MSc|1st Year|2nd Year|3rd Year|4th Year|Master'?s)\b/i;
+  const teacherCodeRegex =
+    /\b(MR|RI|RKR|HBH|FRO|MAR|JH|MAA|ARS|KMH|MSR|NIM|RK2|MMU|RL|TBA)\b/;
+  const dutyPrefixRegex =
+    /^(?:DUTY|TASK|GUARD|INVIGILATION|MEETING|SEMINAR|VIVA|EXAM_COMMITTEE|SCRIPT_DEADLINE)\s*[:|-]\s*(.+)$/i;
 
-  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const batchDisplay: Record<string, string> = {
+    "1Y2S": "1Y2S (1st Year 2nd Sem)",
+    "2Y1S": "2Y1S (2nd Year 1st Sem)",
+    "3Y1S": "3Y1S (3rd Year 1st Sem)",
+    "4Y1S": "4Y1S (4th Year 1st Sem)",
+    MSC: "MSc (Master's)",
+  };
+
+  const todayStr = getDhakaNow().dateStr;
+  const tomorrowStr = shiftDateStr(todayStr, 1);
+  const filterCode =
+    teacherFilter && teacherFilter.toUpperCase() !== "ALL"
+      ? teacherFilter.trim().toUpperCase()
+      : "";
+
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#") && !l.startsWith("---"));
+
   for (const line of lines) {
+    // 1. Parse Daily Duty / Task lines (e.g., "DUTY: INVIGILATION | 2026-12-29 10:00 | Room 413 | 3Y1S Hall Guard")
+    const dutyMatch = line.match(dutyPrefixRegex);
+    if (dutyMatch) {
+      const upperLine = line.toUpperCase();
+      let category: ExtractedDuty["category"] = "MEETING";
+      if (/INVIGILATION|GUARD/.test(upperLine)) category = "INVIGILATION";
+      else if (/EXAM_COMMITTEE|MODERATION/.test(upperLine))
+        category = "EXAM_COMMITTEE";
+      else if (/SCRIPT|EVALUATION|DEADLINE/.test(upperLine))
+        category = "SCRIPT_DEADLINE";
+      else if (/VIVA|DEFENSE/.test(upperLine)) category = "VIVA";
+
+      const parts = dutyMatch[1].split("|").map((p) => p.trim());
+      const dateMatch = line.match(/(\d{4}-\d{2}-\d{2})(?:[T\s]+(\d{1,2}:\d{2}))?/);
+      const clockMatch = line.match(/\b(\d{1,2}:\d{2})\s*(AM|PM)?\b/i);
+      const roomMatch = line.match(
+        /(Room\s*\d+|Seminar Library|Chairman'?s Chamber|Sports Ground|Gym|Conference Room|Lab\s*\d+|Dept\.?\s*Office)/i
+      );
+
+      const datePart = dateMatch ? dateMatch[1] : tomorrowStr;
+      const timePart = dateMatch?.[2]
+        ? parseTo24Hour(dateMatch[2])
+        : clockMatch
+        ? parseTo24Hour(clockMatch[1], clockMatch[2])
+        : "14:00";
+
+      const titleCandidate =
+        parts.length >= 4
+          ? parts[3]
+          : parts.length >= 2
+          ? parts[parts.length - 1]
+          : dutyMatch[1];
+
+      duties.push({
+        category,
+        title: titleCandidate.slice(0, 120),
+        dueDateTime: `${datePart}T${timePart}`,
+        location:
+          parts.length >= 3 && parts[2]
+            ? parts[2]
+            : roomMatch
+            ? roomMatch[1]
+            : "Dept. of PESS, RU",
+        description: parts[4] || `Imported daily task from routine text`,
+      });
+      continue;
+    }
+
+    // 2. Parse Weekly Class lines (supports pipe-delimited OR freeform lines)
     const dMatch = line.match(dayRegex);
     const tMatch = line.match(timeRegex);
     if (dMatch && tMatch) {
-      const day = dMatch[1].slice(0, 3).toUpperCase() as ExtractedRoutineClass["dayOfWeek"];
-      const pad = (t: string) => {
-        const [h, m] = t.split(":");
-        return `${h.padStart(2, "0")}:${m}`;
-      };
-      const codeMatch = line.match(codeRegex);
-      const roomMatch = line.match(/(Room\s*\d+|\(\d{3}\)|Lab\s*\d+|Sports Ground|Gym)/i);
-      const batchMatch = line.match(batchRegex);
-      const tCodeMatch = line.match(teacherCodeRegex);
+      const day = dMatch[1]
+        .slice(0, 3)
+        .toUpperCase() as ExtractedRoutineClass["dayOfWeek"];
+      const startTime = parseTo24Hour(tMatch[1], tMatch[2]);
+      const endTime = parseTo24Hour(tMatch[3], tMatch[4]);
 
-      const rawRoom = roomMatch ? roomMatch[1] : "Room 413";
+      const tCodeMatch = line.match(teacherCodeRegex);
+      const rowTeacherCode = tCodeMatch ? tCodeMatch[1] : filterCode || undefined;
+      if (filterCode && rowTeacherCode && rowTeacherCode !== filterCode) {
+        continue;
+      }
+
+      // Check pipe-delimited structure: DAY | START-END | CODE | TITLE | BATCH | ROOM | TEACHER
+      const pipeParts = line.includes("|")
+        ? line.split("|").map((p) => p.trim())
+        : null;
+
+      const codeMatch = line.match(codeRegex);
+      const roomMatch = line.match(
+        /(Room\s*\d+|\(\d{3}\)|RU Sports Ground(?: \/ Gym)?|Sports Ground|Sports Science Lab|Lab\s*\d+|Gymnasium)/i
+      );
+      const batchMatch = line.match(batchRegex);
+
+      const rawRoom =
+        pipeParts && pipeParts.length >= 6 && pipeParts[5]
+          ? pipeParts[5]
+          : roomMatch
+          ? roomMatch[1]
+          : "Room 413";
       const normalizedRoom = /^\(\d{3}\)$/.test(rawRoom)
         ? `Room ${rawRoom.slice(1, 4)}`
         : rawRoom;
 
       const batchKey = batchMatch ? batchMatch[1].toUpperCase() : "3Y1S";
-      const batchDisplay: Record<string, string> = {
-        "1Y2S": "1Y2S (1st Year 2nd Sem)",
-        "2Y1S": "2Y1S (2nd Year 1st Sem)",
-        "3Y1S": "3Y1S (3rd Year 1st Sem)",
-        "4Y1S": "4Y1S (4th Year 1st Sem)",
-        MSC: "MSc (Master's)",
-      };
+      const courseCode =
+        pipeParts && pipeParts.length >= 3 && pipeParts[2]
+          ? pipeParts[2]
+          : codeMatch
+          ? codeMatch[1].trim()
+          : "3101: SN";
+
+      let courseTitle =
+        pipeParts && pipeParts.length >= 4 && pipeParts[3]
+          ? pipeParts[3]
+          : line
+              .replace(dayRegex, "")
+              .replace(timeRegex, "")
+              .replace(codeRegex, "")
+              .replace(batchRegex, "")
+              .replace(teacherCodeRegex, "")
+              .replace(/(Room\s*\d+|\(\d{3}\)|RU Sports Ground(?: \/ Gym)?|Sports Ground|Sports Science Lab)/i, "")
+              .replace(/[|•\-–]+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+
+      if (courseTitle.length < 3) {
+        courseTitle = `${courseCode} Departmental Class`;
+      }
 
       classes.push({
         dayOfWeek: day,
-        startTime: pad(tMatch[1]),
-        endTime: pad(tMatch[2]),
-        courseCode: codeMatch ? codeMatch[1].trim() : "3101: SN",
-        courseTitle:
-          line
-            .replace(dayRegex, "")
-            .replace(timeRegex, "")
-            .trim()
-            .slice(0, 60) || "PESS Department Lecture",
+        startTime,
+        endTime,
+        courseCode,
+        courseTitle: courseTitle.slice(0, 80),
         roomNumber: normalizedRoom,
-        batchName: batchDisplay[batchKey] || batchMatch?.[1] || "3Y1S (3rd Year 1st Sem)",
-        teacherInitials: tCodeMatch ? tCodeMatch[1] : teacherFilter || undefined,
+        batchName:
+          batchDisplay[batchKey] || batchMatch?.[1] || "3Y1S (3rd Year 1st Sem)",
+        teacherInitials: rowTeacherCode,
       });
     }
   }
 
   if (classes.length === 0 && duties.length === 0) {
-    const tomorrow = shiftDateStr(getDhakaNow().dateStr, 1);
-    const code = teacherFilter && teacherFilter !== "ALL" ? teacherFilter.toUpperCase() : "RKR";
+    const code = filterCode || "RKR";
     classes.push(
       {
         dayOfWeek: "SUN",
@@ -152,7 +267,7 @@ function smartLocalFallbackParser(
     duties.push({
       category: "MEETING",
       title: "Thursday Departmental Seminar / Workshop",
-      dueDateTime: `${tomorrow}T14:00`,
+      dueDateTime: `${tomorrowStr}T14:00`,
       location: "Room 304, Dept. of PESS",
       description: fileName
         ? `Extracted preview from ${fileName}`
@@ -160,8 +275,17 @@ function smartLocalFallbackParser(
     });
   }
 
+  // Compute day breakdown for executive summary
+  const dayCounts = new Map<string, number>();
+  for (const c of classes) {
+    dayCounts.set(c.dayOfWeek, (dayCounts.get(c.dayOfWeek) || 0) + 1);
+  }
+  const busiest = Array.from(dayCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+
   return {
-    summary: `Summarized ${classes.length} weekly class slot(s) and ${duties.length} departmental duty item(s) across Sun–Thu (Morning 07:00–10:00, Day 10:00–13:00, Afternoon 14:00–16:00). Review or edit any row below, then click Import.`,
+    summary: `Summarized ${classes.length} weekly class slot(s) across ${dayCounts.size} day(s)${
+      busiest ? ` (busiest day: ${busiest[0]} with ${busiest[1]} classes)` : ""
+    } and ${duties.length} daily task / guard duty item(s). Review below and click Import to populate your Calendar & Daily Tasks automatically.`,
     classes,
     duties,
     syllabusTopics,

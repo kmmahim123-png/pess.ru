@@ -311,11 +311,11 @@ export function DashboardShell({
     <div className="min-h-screen flex flex-col bg-background overflow-x-clip">
       {/* CURVED DEEP ROYAL NAVY HERO BACKDROP + TOP BAR */}
       <div className="relative bg-gradient-to-br from-[#0D4785] via-[#0B3D75] to-[#082E59] dark:from-[#0A2547] dark:via-[#081E3B] dark:to-[#051428] text-white">
-        {/* Subtle Decorative Translucent Circles (Top-Right SaaS Polish) */}
+        {/* Subtle Decorative Translucent Circles (Animated 3D Depth) */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-10 right-[18%] h-40 w-40 rounded-full bg-white/[0.06]" />
-          <div className="absolute top-6 right-[25%] h-20 w-20 rounded-full bg-white/[0.05]" />
-          <div className="absolute -top-14 -right-10 h-52 w-52 rounded-full bg-[#38BDF8]/[0.07]" />
+          <div className="absolute -top-10 right-[18%] h-40 w-40 rounded-full bg-white/[0.06] animate-float-slow" />
+          <div className="absolute top-6 right-[25%] h-20 w-20 rounded-full bg-white/[0.05] animate-float-delayed" />
+          <div className="absolute -top-14 -right-10 h-52 w-52 rounded-full bg-[#38BDF8]/[0.07] animate-float-slow" />
           {/* Gentle Curved Bottom-Right Accent Sweep */}
           <svg
             viewBox="0 0 1440 70"
@@ -685,7 +685,7 @@ export function DashboardShell({
         )}
 
         {/* Main Floating Workspace Canvas */}
-        <main className="flex-1 min-w-0 w-full">
+        <main key={pathname} className="flex-1 min-w-0 w-full animate-workspace-enter">
           {isExecutiveDashboard ? (
             children
           ) : (

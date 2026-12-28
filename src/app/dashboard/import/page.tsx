@@ -56,6 +56,37 @@ const RU_PERIOD_PRESETS = [
   { label: "03:00–04:00", start: "15:00", end: "16:00" },
 ];
 
+const QUICK_AI_SAMPLE_ROUTINES = [
+  {
+    label: "Sample 1: Habib Sir (HBH) + Daily Tasks",
+    text: `MON | 11:00-12:00 | 1201: HE | Health Education in Sports | 1Y2S | Room 413 | HBH
+MON | 15:00-16:00 | 509: SBK (Prac) | Sports Biomechanics Practical | MSc | Room 304 | HBH
+TUE | 11:00-12:00 | 1203: HAP | Human Anatomy & Physiology | 1Y2S | Room 413 | HBH
+WED | 11:00-12:00 | 504: ACR | Athletic Care & Rehabilitation | MSc | Room 304 | HBH
+THU | 11:00-12:00 | 2101: EPh | Exercise Physiology | 2Y1S | Room 406 | HBH
+DUTY: INVIGILATION | 2026-12-30 10:00 | Room 413 | 1Y2S & 3Y1S Incourse Hall Guard Duty
+DUTY: MEETING | 2026-12-31 14:00 | Seminar Library | Thursday PESS Departmental Seminar & Workshop`,
+  },
+  {
+    label: "Sample 2: Rimi Ma'am (RKR) + Exam Duties",
+    text: `SUN | 10:00-11:00 | 1203: HAP | Human Anatomy & Physiology | 1Y2S | Room 413 | RKR
+SUN | 11:00-12:00 | 3101: SN | Sports Nutrition | 3Y1S | Room 303 | RKR
+MON | 14:00-15:00 | 1203: HAP | Human Anatomy & Physiology | 1Y2S | Room 413 | RKR
+TUE | 15:00-16:00 | 510: AEP (Prac) | Advanced Exercise Physiology Practical | MSc | Room 304 | RKR
+THU | 12:00-13:00 | 502: AEP | Advanced Exercise Physiology | MSc | Room 304 | RKR
+DUTY: EXAM_COMMITTEE | 2026-12-29 11:30 | Chairman's Chamber | 3Y1S Question Moderation Meeting
+DUTY: SCRIPT_DEADLINE | 2027-01-04 16:00 | Dept. Office | Submit 3101 Sports Nutrition Incourse Scripts`,
+  },
+  {
+    label: "Sample 3: New Practical Batch + Viva Board",
+    text: `SUN | 07:00-10:00 | 2106: AG (Pract) | Athletics & Gymnastics Practical | 2Y1S | RU Sports Ground / Gym | JH
+TUE | 10:00-11:00 | 4101: TME | Test, Measurement & Evaluation | 4Y1S | Room 303 | JH
+WED | 10:00-11:00 | 2101: EPh | Exercise Physiology | 2Y1S | Room 406 | JH
+THU | 11:00-12:00 | 505: EI | Exercise Immunology | MSc | Room 304 | JH
+DUTY: VIVA | 2027-01-05 10:30 | Conference Room | M.Sc. Thesis Defense & Viva-Voce Board`,
+  },
+];
+
 function RoutineAndDataHubContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -1062,14 +1093,28 @@ function RoutineAndDataHubContent() {
                 </label>
 
                 <div className="flex flex-col space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Or Paste Routine / Guard Notice Text
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Or Paste Routine &amp; Daily Tasks Text
+                    </label>
+                    <div className="flex flex-wrap gap-1">
+                      {QUICK_AI_SAMPLE_ROUTINES.map((sp, i) => (
+                        <button
+                          key={sp.label}
+                          type="button"
+                          onClick={() => setRoutineText(sp.text)}
+                          className="rounded-md border border-[#0D4785]/25 bg-[#EBF3FC] dark:bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-[#0D4785] dark:text-primary hover:bg-[#0D4785] hover:text-white transition"
+                        >
+                          Load Sample {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <textarea
-                    rows={5}
+                    rows={6}
                     value={routineText}
                     onChange={(e) => setRoutineText(e.target.value)}
-                    placeholder={`Example:\nSUN 10:00-11:00 1203: HAP RKR (413) 1Y2S\nSUN 11:00-12:00 3101: SN RKR (303) 3Y1S\nTHU 12:00-13:00 502: AEP RKR (304) MSc`}
+                    placeholder={`Example:\nSUN | 10:00-11:00 | 1203: HAP | Human Anatomy | 1Y2S | Room 413 | RKR\nDUTY: INVIGILATION | 2026-12-30 10:00 | Room 413 | Hall Guard Duty`}
                     className="flex-1 w-full rounded-xl border border-border bg-background p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
