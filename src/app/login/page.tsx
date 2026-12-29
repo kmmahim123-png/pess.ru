@@ -161,8 +161,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-b from-primary/[0.05] to-background">
-      <div className="w-full max-w-md space-y-5">
+    <div className="relative min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-[#061D35] overflow-hidden">
+      <img
+        src="/images/dept/dept-corridor-en.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-[#061D35]/80 via-[#08294A]/75 to-background/95 pointer-events-none"
+      />
+      <div className="relative z-10 w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-3">
             <img

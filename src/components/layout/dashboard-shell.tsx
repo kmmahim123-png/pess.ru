@@ -369,7 +369,14 @@ export function DashboardShell({
   return (
     <div className="min-h-screen flex flex-col bg-background overflow-x-clip">
       {/* CURVED DEEP ROYAL NAVY HERO BACKDROP + TOP BAR */}
-      <div className="relative bg-gradient-to-br from-[#0D4785] via-[#0B3D75] to-[#082E59] dark:from-[#0A2547] dark:via-[#081E3B] dark:to-[#051428] text-white">
+      <div className="relative bg-gradient-to-br from-[#0D4785] via-[#0B3D75] to-[#082E59] dark:from-[#0A2547] dark:via-[#081E3B] dark:to-[#051428] text-white overflow-hidden">
+        {/* Subtle Department Corridor Background */}
+        <img
+          src="/images/dept/dept-balcony-corridor.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-[0.14] mix-blend-luminosity"
+        />
         {/* Subtle Decorative Translucent Circles (Animated 3D Depth) */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-10 right-[18%] h-40 w-40 rounded-full bg-white/[0.06] animate-float-slow" />

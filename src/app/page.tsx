@@ -341,8 +341,18 @@ export default function PessRajshahiPublicWebsite() {
       {/* ===================================================================== */}
       {/* 3. WHAT IS SPORTS SCIENCE? (Simple 3-Column White Cards)              */}
       {/* ===================================================================== */}
-      <section id="sports-science" className="py-16 sm:py-20 bg-[#F6F4EE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="sports-science" className="relative py-16 sm:py-20 bg-[#F6F4EE] overflow-hidden">
+        <img
+          src="/images/dept/dept-corridor-en.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-[0.09] pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#F6F4EE]/92 via-[#F6F4EE]/82 to-[#F6F4EE]/95 pointer-events-none"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="text-center max-w-2xl mx-auto mb-12">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-2">
@@ -559,8 +569,18 @@ export default function PessRajshahiPublicWebsite() {
       {/* ===================================================================== */}
       {/* 6. FACULTY DIRECTORY (Clean Cards + Qualifications)                   */}
       {/* ===================================================================== */}
-      <section id="faculty" className="py-16 bg-white border-y border-[#003B6F]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="faculty" className="relative py-16 bg-white border-y border-[#003B6F]/10 overflow-hidden">
+        <img
+          src="/images/dept/dept-faculty-group.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-[0.07] pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-white/92 via-white/85 to-white/95 pointer-events-none"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1">
@@ -731,8 +751,18 @@ export default function PessRajshahiPublicWebsite() {
       {/* ===================================================================== */}
       {/* 7. RESEARCH PAPERS & THESES (Clean Searchable List)                   */}
       {/* ===================================================================== */}
-      <section id="research" className="py-16 bg-[#F6F4EE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="research" className="relative py-16 bg-[#F6F4EE] overflow-hidden">
+        <img
+          src="/images/dept/dept-corridor-bn.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-[0.09] pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#F6F4EE]/92 via-[#F6F4EE]/82 to-[#F6F4EE]/95 pointer-events-none"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1">
