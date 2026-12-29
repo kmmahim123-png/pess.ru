@@ -58,6 +58,34 @@ const DISCIPLINES = [
   "Sports Psychology",
 ] as const;
 
+const DEPT_GALLERY_PHOTOS = [
+  {
+    src: "/images/dept/dept-faculty-group.jpg",
+    title: "PESS Faculty & Students",
+    subtitle: "Department of Physical Education & Sports Science, University of Rajshahi",
+  },
+  {
+    src: "/images/dept/dept-corridor-en.jpg",
+    title: "Academic Wing & Computer Lab II",
+    subtitle: "Established 2015 — Faculty Chambers & Sports Science Labs",
+  },
+  {
+    src: "/images/dept/dept-corridor-bn.jpg",
+    title: "শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ",
+    subtitle: "Departmental Corridor & Traditional Campus Alpana",
+  },
+  {
+    src: "/images/dept/dept-balcony-corridor.jpg",
+    title: "Departmental Balcony & Garden",
+    subtitle: "Green Academic Wing overlooking University of Rajshahi",
+  },
+  {
+    src: "/images/dept/dept-campus-courtyard.jpg",
+    title: "Rajshahi University Campus View",
+    subtitle: "Academic Courtyard seen from the PESS Department",
+  },
+] as const;
+
 const PILLAR_ICONS = [HeartPulse, Activity, FlaskConical, Shield, Sparkles, Microscope];
 
 function FourDotDiamond({ className = "h-3.5 w-3.5" }: { className?: string }) {
@@ -81,6 +109,7 @@ export default function PessRajshahiPublicWebsite() {
   const [paperSearch, setPaperSearch] = useState("");
   const [activePaper, setActivePaper] = useState<PublicResearchPaper | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
+  const [activePhoto, setActivePhoto] = useState<(typeof DEPT_GALLERY_PHOTOS)[number] | null>(null);
 
   const filteredPapers = useMemo(() => {
     const q = paperSearch.trim().toLowerCase();
@@ -378,10 +407,20 @@ export default function PessRajshahiPublicWebsite() {
       </section>
 
       {/* ===================================================================== */}
-      {/* 4. FUTURE SCOPE: BANGLADESH & GLOBAL (Clean Navy Block)               */}
+      {/* 4. FUTURE SCOPE: BANGLADESH & GLOBAL (Atmospheric Navy Block)         */}
       {/* ===================================================================== */}
-      <section id="future" className="py-12 bg-[#003B6F] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="future" className="relative py-14 bg-[#003B6F] text-white overflow-hidden">
+        <img
+          src="/images/dept/dept-campus-courtyard.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#002244]/90 via-[#003B6F]/85 to-[#002D52]/95 pointer-events-none"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#F4C327] mb-1.5">
@@ -615,6 +654,83 @@ export default function PessRajshahiPublicWebsite() {
       {/* ===================================================================== */}
       {/* 7. RESEARCH PAPERS & THESES (Clean Searchable List)                   */}
       {/* ===================================================================== */}
+      {/* 6B. DEPARTMENT & CAMPUS GALLERY                                       */}
+      {/* ===================================================================== */}
+      <section id="gallery" className="py-14 bg-white border-b border-[#003B6F]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1">
+                Campus &amp; Department Life
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#062A4C]">
+                Inside the Department of PESS, University of Rajshahi
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#555D66] max-w-md">
+              Real glimpses of our faculty, Computer Lab II, academic corridor, and green campus courtyard. Click any photo to view full size.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Featured Large Group Photo */}
+            <button
+              type="button"
+              onClick={() => setActivePhoto(DEPT_GALLERY_PHOTOS[0])}
+              className="md:col-span-6 group relative rounded-2xl overflow-hidden border border-[#003B6F]/10 shadow-sm text-left h-64 sm:h-80 md:h-[360px]"
+            >
+              <img
+                src={DEPT_GALLERY_PHOTOS[0].src}
+                alt={DEPT_GALLERY_PHOTOS[0].title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#001D38]/85 via-[#001D38]/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4C327] text-[#002244] mb-2">
+                  Featured
+                </span>
+                <h3 className="text-base sm:text-lg font-bold">
+                  {DEPT_GALLERY_PHOTOS[0].title}
+                </h3>
+                <p className="text-xs text-blue-100/90 mt-0.5">
+                  {DEPT_GALLERY_PHOTOS[0].subtitle}
+                </p>
+              </div>
+            </button>
+
+            {/* 4 Supporting Photos */}
+            <div className="md:col-span-6 grid grid-cols-2 gap-4">
+              {DEPT_GALLERY_PHOTOS.slice(1).map((photo) => (
+                <button
+                  key={photo.src}
+                  type="button"
+                  onClick={() => setActivePhoto(photo)}
+                  className="group relative rounded-2xl overflow-hidden border border-[#003B6F]/10 shadow-sm text-left h-40 sm:h-44 md:h-[172px]"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#001D38]/85 via-[#001D38]/15 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
+                    <h3 className="text-xs sm:text-sm font-bold leading-snug line-clamp-1">
+                      {photo.title}
+                    </h3>
+                    <p className="text-[11px] text-blue-100/80 line-clamp-1">
+                      {photo.subtitle}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 7. RESEARCH PAPERS & THESES (Clean Searchable List)                   */}
+      {/* ===================================================================== */}
       <section id="research" className="py-16 bg-[#F6F4EE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -774,6 +890,29 @@ export default function PessRajshahiPublicWebsite() {
                     ))}
                   </ul>
                 </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* DEPARTMENT GALLERY LIGHTBOX */}
+      <Dialog open={!!activePhoto} onOpenChange={(o) => !o && setActivePhoto(null)}>
+        <DialogContent className="max-w-3xl p-4 sm:p-6">
+          {activePhoto && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-lg sm:text-xl text-[#062A4C]">
+                  {activePhoto.title}
+                </DialogTitle>
+                <DialogDescription>{activePhoto.subtitle}</DialogDescription>
+              </DialogHeader>
+              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                <img
+                  src={activePhoto.src}
+                  alt={activePhoto.title}
+                  className="w-full max-h-[70vh] object-contain mx-auto"
+                />
               </div>
             </>
           )}

@@ -463,24 +463,39 @@ function RoutineAndDataHubContent() {
           duties: extractedDuties,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         toast({
           title: "Import Error",
           description: data.error || "Could not save extracted schedule",
           variant: "error",
         });
-        setImporting(false);
         return;
+      }
+
+      const skipNotes: string[] = [];
+      if (data.skippedOtherFaculty > 0) {
+        skipNotes.push(`${data.skippedOtherFaculty} other-faculty slot(s) skipped`);
+      }
+      if (data.skippedConflicts > 0) {
+        skipNotes.push(`${data.skippedConflicts} conflicting/existing slot(s) skipped`);
       }
 
       toast({
         title: "AI Routine Imported to Live Dashboard!",
-        description: `Saved ${data.importedClasses} class slot(s) and ${data.importedDuties} duty item(s).`,
+        description: `Saved ${data.importedClasses} class slot(s) and ${data.importedDuties} duty item(s).${
+          skipNotes.length ? ` (${skipNotes.join(", ")})` : ""
+        }`,
         variant: "success",
       });
       router.push("/dashboard/routine");
       router.refresh();
+    } catch {
+      toast({
+        title: "Network Error",
+        description: "Could not connect to the server while importing routine.",
+        variant: "error",
+      });
     } finally {
       setImporting(false);
     }

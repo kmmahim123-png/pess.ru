@@ -16,12 +16,12 @@ const importSchema = z.object({
     .array(
       z.object({
         dayOfWeek: z.enum(["SUN", "MON", "TUE", "WED", "THU"]),
-        startTime: z.string().refine(isValidTimeStr, "Invalid startTime (use 24h HH:MM)"),
-        endTime: z.string().refine(isValidTimeStr, "Invalid endTime (use 24h HH:MM)"),
-        courseCode: z.string().trim().min(2),
-        courseTitle: z.string().trim().min(2),
-        roomNumber: z.string().trim().min(2),
-        batchName: z.string().trim().min(2),
+        startTime: z.string().trim().min(3),
+        endTime: z.string().trim().min(3),
+        courseCode: z.string().trim().min(1),
+        courseTitle: z.string().trim().optional().default(""),
+        roomNumber: z.string().trim().optional().default("Room 413"),
+        batchName: z.string().trim().optional().default("1Y2S"),
         teacherId: z.string().optional(),
         teacherInitials: z.string().optional(),
       })
@@ -59,6 +59,32 @@ const importSchema = z.object({
     .optional()
     .default([]),
 });
+
+function normalizeTime24(raw: string, afterStart?: string): string {
+  const cleaned = raw.trim().toUpperCase();
+  const ampm = cleaned.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (ampm) {
+    let h = Number(ampm[1]);
+    const m = ampm[2];
+    if (ampm[3] === "PM" && h < 12) h += 12;
+    if (ampm[3] === "AM" && h === 12) h = 0;
+    return `${String(h).padStart(2, "0")}:${m}`;
+  }
+  const hm = cleaned.match(/^(\d{1,2}):(\d{2})$/);
+  if (!hm) return raw.trim();
+  let h = Number(hm[1]);
+  const m = hm[2];
+  // RU PESS classes run 07:00-18:00; convert ambiguous afternoon 01:00-06:59 to 13:00-18:59
+  if (h >= 1 && h <= 6) {
+    h += 12;
+  } else if (afterStart) {
+    const startH = Number(afterStart.split(":")[0]);
+    if (h < startH && h + 12 <= 20) {
+      h += 12;
+    }
+  }
+  return `${String(h).padStart(2, "0")}:${m}`;
+}
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -106,8 +132,30 @@ export async function POST(req: Request) {
     bulkStudents,
   } = parsed.data;
 
-  // Upfront validation before opening transaction
-  for (const cls of classes) {
+  // Normalize & validate class times upfront
+  const normalizedClasses = classes.map((cls) => {
+    const startTime = normalizeTime24(cls.startTime);
+    const endTime = normalizeTime24(cls.endTime, startTime);
+    return {
+      ...cls,
+      startTime,
+      endTime,
+      courseTitle: cls.courseTitle?.trim() || cls.courseCode.trim(),
+      roomNumber: cls.roomNumber?.trim() || "Room 413",
+      batchName: cls.batchName?.trim() || "1Y2S",
+    };
+  });
+
+  for (const cls of normalizedClasses) {
+    if (!isValidTimeStr(cls.startTime) || !isValidTimeStr(cls.endTime)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Invalid time format for ${cls.courseCode}: ${cls.startTime}–${cls.endTime} (use HH:MM)`,
+        },
+        { status: 400 }
+      );
+    }
     if (cls.startTime >= cls.endTime) {
       return NextResponse.json(
         {
@@ -151,9 +199,11 @@ export async function POST(req: Request) {
       let importedDuties = 0;
       let importedTopics = 0;
       let importedStudents = 0;
+      let skippedOtherFaculty = 0;
+      let skippedConflicts = 0;
 
       // 1. Atomic Routine Replacement & Class Import
-      if (replaceExistingRoutine && classes.length > 0) {
+      if (replaceExistingRoutine && normalizedClasses.length > 0) {
         if (user.role === "ADMIN") {
           await tx.routineSlot.deleteMany();
         } else {
@@ -161,7 +211,7 @@ export async function POST(req: Request) {
         }
       }
 
-      if (classes.length > 0) {
+      if (normalizedClasses.length > 0) {
         const [existingBatches, existingRooms, allFaculty, activeSlots] = await Promise.all([
           tx.batch.findMany(),
           tx.room.findMany(),
@@ -189,7 +239,7 @@ export async function POST(req: Request) {
           courseCode: s.course.code,
         }));
 
-        for (const cls of classes) {
+        for (const cls of normalizedClasses) {
           // 1a. Resolve Batch strictly (exact name/yearSemester or whole-word yearSemester match, NEVER 4-char prefix)
           const normBatch = cls.batchName.trim().toLowerCase();
           let batch = existingBatches.find((b) => {
@@ -237,29 +287,31 @@ export async function POST(req: Request) {
           // 1c. Resolve Target Teacher
           let targetTeacherId = user.id;
           let targetTeacherName = user.name;
-          if (user.role === "ADMIN") {
-            if (cls.teacherId) {
-              const found = allFaculty.find((f) => f.id === cls.teacherId);
-              if (!found) {
-                throw new ImportHttpError(`Teacher id "${cls.teacherId}" not found`, 404);
-              }
+          if (cls.teacherId) {
+            const found = allFaculty.find((f) => f.id === cls.teacherId);
+            if (found) {
               targetTeacherId = found.id;
               targetTeacherName = found.name;
-            } else if (cls.teacherInitials?.trim()) {
-              const code = cls.teacherInitials.trim().toUpperCase();
-              const matchedFaculty = allFaculty.find(
-                (f) =>
-                  f.name.toUpperCase().includes(`(${code})`) ||
-                  (f.designation || "").toUpperCase().includes(`(${code})`)
-              );
-              if (matchedFaculty) {
-                targetTeacherId = matchedFaculty.id;
-                targetTeacherName = matchedFaculty.name;
-              }
+            }
+          } else if (cls.teacherInitials?.trim()) {
+            const code = cls.teacherInitials.trim().toUpperCase();
+            const matchedFaculty = allFaculty.find(
+              (f) =>
+                f.name.toUpperCase().includes(`(${code})`) ||
+                (f.designation || "").toUpperCase().includes(`(${code})`)
+            );
+            if (matchedFaculty) {
+              targetTeacherId = matchedFaculty.id;
+              targetTeacherName = matchedFaculty.name;
             }
           }
 
-          // 1d. Match or Create Course (enforce teacher ownership)
+          if (user.role === "TEACHER" && targetTeacherId !== user.id) {
+            skippedOtherFaculty++;
+            continue;
+          }
+
+          // 1d. Match or Create Course (skip gracefully if course belongs to another teacher)
           const batchCourses = await tx.course.findMany({
             where: { batchId: batch.id },
           });
@@ -268,10 +320,8 @@ export async function POST(req: Request) {
               (c) => c.code.trim().toLowerCase() === cls.courseCode.trim().toLowerCase()
             ) ?? null;
           if (course && user.role === "TEACHER" && course.teacherId !== user.id) {
-            throw new ImportHttpError(
-              `Course "${course.code}" (${batch.name}) belongs to another faculty member`,
-              403
-            );
+            skippedOtherFaculty++;
+            continue;
           }
           if (!course) {
             course = await tx.course.create({
@@ -297,32 +347,23 @@ export async function POST(req: Request) {
           );
           if (dup) continue;
 
-          // 1f. Room, Batch, and Teacher conflict prevention
+          // 1f. Room, Batch, and Teacher conflict prevention (skip conflicting slots instead of aborting entire batch)
           const sharedVenue = isSharedVenueRoom(room);
+          let hasConflict = false;
           for (const s of trackedSlots) {
             if (
               s.dayOfWeek === cls.dayOfWeek &&
               timesOverlap(cls.startTime, cls.endTime, s.startTime, s.endTime)
             ) {
-              if (!sharedVenue && s.roomId === room.id) {
-                throw new ImportHttpError(
-                  `Room conflict on ${cls.dayOfWeek} ${cls.startTime}–${cls.endTime}: ${room.roomNumber} is already booked by ${s.courseCode} (${s.startTime}–${s.endTime})`,
-                  409
-                );
-              }
-              if (s.batchId === batch.id) {
-                throw new ImportHttpError(
-                  `Batch conflict on ${cls.dayOfWeek} ${cls.startTime}–${cls.endTime}: ${batch.name} already has ${s.courseCode} (${s.startTime}–${s.endTime})`,
-                  409
-                );
-              }
-              if (s.teacherId === targetTeacherId) {
-                throw new ImportHttpError(
-                  `Teacher conflict on ${cls.dayOfWeek} ${cls.startTime}–${cls.endTime}: ${s.teacherName} already has ${s.courseCode} in ${s.roomNumber} (${s.startTime}–${s.endTime})`,
-                  409
-                );
+              if ((!sharedVenue && s.roomId === room.id) || s.batchId === batch.id || s.teacherId === targetTeacherId) {
+                hasConflict = true;
+                break;
               }
             }
+          }
+          if (hasConflict) {
+            skippedConflicts++;
+            continue;
           }
 
           await tx.routineSlot.create({
@@ -422,11 +463,28 @@ export async function POST(req: Request) {
         }
       }
 
+      if (
+        importedClasses === 0 &&
+        importedDuties === 0 &&
+        importedTopics === 0 &&
+        importedStudents === 0 &&
+        (skippedOtherFaculty > 0 || skippedConflicts > 0)
+      ) {
+        throw new ImportHttpError(
+          skippedOtherFaculty > 0 && skippedConflicts === 0
+            ? "All extracted classes belong to other faculty members. Enter your initials in 'Filter for Specific Teacher' (or log in as Chairman/Admin) to import full departmental routines."
+            : "All extracted class slots already exist or conflict with existing slots. Enable 'Replace existing routine' if you want to overwrite.",
+          409
+        );
+      }
+
       return {
         importedClasses,
         importedDuties,
         importedTopics,
         importedStudents,
+        skippedOtherFaculty,
+        skippedConflicts,
       };
     })();
 
