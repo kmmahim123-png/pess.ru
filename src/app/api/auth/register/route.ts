@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/lib/password";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { normalizeBdPhoneLocal } from "@/lib/phone";
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await hashPassword(password);
     const role = otpRecord.role || "TEACHER";
 
     const user = await prisma.user.create({
@@ -71,9 +71,10 @@ export async function POST(req: Request) {
         passwordHash,
         name: name.trim(),
         role,
-        designation: designation.trim(),
+        designation: role === "STUDENT" ? `Student (Roll ${designation.trim()})` : designation.trim(),
         department: "Physical Education and Sports Science",
-        batchId: role === "CR" ? otpRecord.batchId : null,
+        batchId: role === "CR" || role === "STUDENT" ? otpRecord.batchId : null,
+        rollNumber: role === "STUDENT" ? designation.trim() : null,
         isVerified: true,
       },
       include: { batch: true },
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
       name: user.name,
       batchId: user.batchId,
     });
-    setAuthCookie(token);
+    await setAuthCookie(token);
 
     return NextResponse.json({
       ok: true,

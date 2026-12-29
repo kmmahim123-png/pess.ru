@@ -248,37 +248,35 @@ export async function PUT(req: Request) {
     }
   }
 
-  await prisma.$transaction(async (tx) => {
-    for (const item of parsed.data.marks) {
-      if (item.marksObtained === null) {
-        await tx.assessmentMark.deleteMany({
-          where: {
+  for (const item of parsed.data.marks) {
+    if (item.marksObtained === null) {
+      await prisma.assessmentMark.deleteMany({
+        where: {
+          assessmentId: assessment.id,
+          studentId: item.studentId,
+        },
+      });
+    } else {
+      await prisma.assessmentMark.upsert({
+        where: {
+          assessmentId_studentId: {
             assessmentId: assessment.id,
             studentId: item.studentId,
           },
-        });
-      } else {
-        await tx.assessmentMark.upsert({
-          where: {
-            assessmentId_studentId: {
-              assessmentId: assessment.id,
-              studentId: item.studentId,
-            },
-          },
-          update: {
-            marksObtained: item.marksObtained,
-            remarks: item.remarks || null,
-          },
-          create: {
-            assessmentId: assessment.id,
-            studentId: item.studentId,
-            marksObtained: item.marksObtained,
-            remarks: item.remarks || null,
-          },
-        });
-      }
+        },
+        update: {
+          marksObtained: item.marksObtained,
+          remarks: item.remarks || null,
+        },
+        create: {
+          assessmentId: assessment.id,
+          studentId: item.studentId,
+          marksObtained: item.marksObtained,
+          remarks: item.remarks || null,
+        },
+      });
     }
-  });
+  }
 
   return NextResponse.json({ ok: true });
 }

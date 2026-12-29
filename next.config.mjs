@@ -3,9 +3,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  experimental: {
-    serverComponentsExternalPackages: ["web-push", "bcryptjs", "exceljs", "jszip"],
-  },
+  serverExternalPackages: ["web-push", "bcryptjs", "exceljs", "jszip", "pg"],
 };
 
 export default nextConfig;

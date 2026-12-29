@@ -1,11 +1,29 @@
-import { PrismaClient, DayOfWeek } from "@prisma/client";
+import "dotenv/config";
+import { PrismaClient, DayOfWeek } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import bcrypt from "bcryptjs";
 import fs from "fs/promises";
 import path from "path";
 import { jsPDF } from "jspdf";
 import JSZip from "jszip";
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error("DIRECT_URL or DATABASE_URL is required to run seed.ts");
+}
+
+const pgPool = new Pool({
+  connectionString,
+  ssl:
+    connectionString.includes("supabase.co") ||
+    connectionString.includes("supabase.com")
+      ? { rejectUnauthorized: false }
+      : undefined,
+});
+
+const adapter = new PrismaPg(pgPool);
+const prisma = new PrismaClient({ adapter });
 
 async function createSampleSlideFiles() {
   const dir = path.join(process.cwd(), "storage", "materials");
@@ -92,8 +110,23 @@ async function createSampleSlideFiles() {
       y += 11;
     }
 
+    const pdfBytes = Buffer.from(doc.output("arraybuffer"));
     const pdfPath = path.join(dir, `${s.slug}.pdf`);
-    await fs.writeFile(pdfPath, Buffer.from(doc.output("arraybuffer")));
+    await fs.writeFile(pdfPath, pdfBytes);
+    await prisma.materialBlob.upsert({
+      where: { filename: `${s.slug}.pdf` },
+      update: {
+        mimeType: "application/pdf",
+        base64Data: pdfBytes.toString("base64"),
+        sizeBytes: pdfBytes.length,
+      },
+      create: {
+        filename: `${s.slug}.pdf`,
+        mimeType: "application/pdf",
+        base64Data: pdfBytes.toString("base64"),
+        sizeBytes: pdfBytes.length,
+      },
+    });
 
     const zip = new JSZip();
     const slideXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -108,6 +141,22 @@ async function createSampleSlideFiles() {
     zip.file("ppt/slides/slide1.xml", slideXml);
     const pptxBuffer = await zip.generateAsync({ type: "nodebuffer" });
     await fs.writeFile(path.join(dir, `${s.slug}.pptx`), pptxBuffer);
+    await prisma.materialBlob.upsert({
+      where: { filename: `${s.slug}.pptx` },
+      update: {
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        base64Data: pptxBuffer.toString("base64"),
+        sizeBytes: pptxBuffer.length,
+      },
+      create: {
+        filename: `${s.slug}.pptx`,
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        base64Data: pptxBuffer.toString("base64"),
+        sizeBytes: pptxBuffer.length,
+      },
+    });
   }
 }
 
@@ -1068,7 +1117,7 @@ async function main() {
     },
   });
 
-  console.log("\n✅ Official RU PESS Routine Seeded Successfully!");
+  console.log("\n✅ Official RU PESS Routine Seeded Successfully to Supabase!");
   console.log(`   • Batches: 5 (1Y2S, 2Y1S, 3Y1S, 4Y1S, MSc)`);
   console.log(`   • Courses: ${courseSpecs.length} official PESS courses`);
   console.log(`   • Weekly Routine Slots: ${officialRoutineSlots.length} (Sun–Thu, Effective 20 Dec 2026)`);

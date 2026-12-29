@@ -51,10 +51,13 @@ export async function POST(req: Request) {
     );
   }
 
-  const duplicate = await prisma.room.findFirst({
-    where: { roomNumber: { equals: parsed.data.roomNumber, mode: "insensitive" } },
-    select: { id: true },
+  const existingRooms = await prisma.room.findMany({
+    select: { id: true, roomNumber: true },
   });
+  const targetRoomNorm = parsed.data.roomNumber.trim().toLowerCase();
+  const duplicate = existingRooms.find(
+    (r) => r.roomNumber.trim().toLowerCase() === targetRoomNorm
+  );
   if (duplicate) {
     return NextResponse.json(
       { ok: false, error: `Room "${parsed.data.roomNumber}" already exists` },

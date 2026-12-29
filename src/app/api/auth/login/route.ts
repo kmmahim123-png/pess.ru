@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "@/lib/password";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isValidBdPhone, normalizeBdPhoneLocal } from "@/lib/phone";
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const validPassword = await bcrypt.compare(
+    const validPassword = await verifyPassword(
       parsed.data.password,
       user.passwordHash
     );
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     }
 
     if (!user.isVerified) {
-      clearAuthCookie();
+      await clearAuthCookie();
       return NextResponse.json(
         {
           ok: false,
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
       name: user.name,
       batchId: user.batchId,
     });
-    setAuthCookie(token);
+    await setAuthCookie(token);
 
     return NextResponse.json({
       ok: true,

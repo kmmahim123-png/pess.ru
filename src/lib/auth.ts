@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/client";
 
 export const AUTH_COOKIE_NAME = "deptsync_ru_session";
 
@@ -59,8 +59,9 @@ export async function verifySessionToken(
   }
 }
 
-export function setAuthCookie(token: string) {
-  cookies().set(AUTH_COOKIE_NAME, token, {
+export async function setAuthCookie(token: string) {
+  const store = await cookies();
+  store.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: shouldUseSecureCookie(),
     sameSite: "lax",
@@ -69,8 +70,9 @@ export function setAuthCookie(token: string) {
   });
 }
 
-export function clearAuthCookie() {
-  cookies().set(AUTH_COOKIE_NAME, "", {
+export async function clearAuthCookie() {
+  const store = await cookies();
+  store.set(AUTH_COOKIE_NAME, "", {
     httpOnly: true,
     secure: shouldUseSecureCookie(),
     sameSite: "lax",
@@ -80,7 +82,7 @@ export function clearAuthCookie() {
 }
 
 export async function getSessionPayload(): Promise<SessionJwtPayload | null> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return null;
   return verifySessionToken(token);

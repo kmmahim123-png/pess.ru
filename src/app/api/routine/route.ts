@@ -144,9 +144,11 @@ export async function POST(req: Request) {
     : null;
   if (!room && data.roomNumber?.trim()) {
     const cleanRoom = data.roomNumber.trim();
-    room = await prisma.room.findFirst({
-      where: { roomNumber: { equals: cleanRoom, mode: "insensitive" } },
-    });
+    const allRooms = await prisma.room.findMany();
+    room =
+      allRooms.find(
+        (r) => r.roomNumber.trim().toLowerCase() === cleanRoom.toLowerCase()
+      ) ?? null;
     if (!room) {
       room = await prisma.room.create({
         data: {
@@ -212,14 +214,14 @@ export async function POST(req: Request) {
       : null;
     if (!batch && data.batchName?.trim()) {
       const bn = data.batchName.trim();
-      batch = await prisma.batch.findFirst({
-        where: {
-          OR: [
-            { name: { equals: bn, mode: "insensitive" } },
-            { yearSemester: { equals: bn, mode: "insensitive" } },
-          ],
-        },
-      });
+      const bnLower = bn.toLowerCase();
+      const allBatches = await prisma.batch.findMany();
+      batch =
+        allBatches.find(
+          (b) =>
+            b.name.trim().toLowerCase() === bnLower ||
+            b.yearSemester.trim().toLowerCase() === bnLower
+        ) ?? null;
       if (!batch) {
         batch = await prisma.batch.create({
           data: {
@@ -240,12 +242,13 @@ export async function POST(req: Request) {
     const cleanCode = data.courseCode.trim();
     const cleanTitle = data.courseTitle?.trim() || cleanCode;
 
-    course = await prisma.course.findFirst({
-      where: {
-        code: { equals: cleanCode, mode: "insensitive" },
-        batchId: batch.id,
-      },
+    const batchCourses = await prisma.course.findMany({
+      where: { batchId: batch.id },
     });
+    course =
+      batchCourses.find(
+        (c) => c.code.trim().toLowerCase() === cleanCode.toLowerCase()
+      ) ?? null;
     if (course && user.role === "TEACHER" && course.teacherId !== user.id) {
       return NextResponse.json(
         {

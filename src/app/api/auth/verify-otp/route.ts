@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "@/lib/password";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { bengaliToEnglishDigits, normalizeBdPhoneLocal } from "@/lib/phone";
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const valid = await bcrypt.compare(otp, record.otpHash);
+    const valid = await verifyPassword(otp, record.otpHash);
     if (!valid) {
       await prisma.otpVerification.update({
         where: { id: record.id },

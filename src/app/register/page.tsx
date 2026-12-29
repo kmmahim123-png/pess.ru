@@ -42,7 +42,7 @@ export default function RegisterPage() {
 
   // Step 1 fields
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState<"TEACHER" | "CR">("TEACHER");
+  const [role, setRole] = useState<"TEACHER" | "CR" | "STUDENT">("TEACHER");
   const [batchId, setBatchId] = useState("");
 
   // Step 2 fields
@@ -216,7 +216,13 @@ export default function RegisterPage() {
         description: `Welcome to DeptSync RU, ${data.user.name}.`,
         variant: "success",
       });
-      router.push(data.user.role === "CR" ? "/dashboard/cr" : "/dashboard");
+      router.push(
+        data.user.role === "CR"
+          ? "/dashboard/cr"
+          : data.user.role === "STUDENT"
+          ? "/dashboard/student"
+          : "/dashboard"
+      );
       router.refresh();
     } catch {
       toast({
@@ -283,38 +289,52 @@ export default function RegisterPage() {
           <CardContent>
             {step === 1 && (
               <form onSubmit={handleSendOtp} className="space-y-4">
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setRole("TEACHER")}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded-xl border p-2.5 text-left transition ${
                       role === "TEACHER"
                         ? "border-primary bg-primary/5 ring-2 ring-primary"
                         : "hover:border-primary/40"
                     }`}
                   >
-                    <p className="font-bold text-sm">Teacher</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Faculty Member
+                    <p className="font-bold text-xs sm:text-sm">Teacher</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      Faculty
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => setRole("CR")}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded-xl border p-2.5 text-left transition ${
                       role === "CR"
                         ? "border-primary bg-primary/5 ring-2 ring-primary"
                         : "hover:border-primary/40"
                     }`}
                   >
-                    <p className="font-bold text-sm">Batch CR</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Class Representative
+                    <p className="font-bold text-xs sm:text-sm">Batch CR</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      Representative
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("STUDENT")}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      role === "STUDENT"
+                        ? "border-primary bg-primary/5 ring-2 ring-primary"
+                        : "hover:border-primary/40"
+                    }`}
+                  >
+                    <p className="font-bold text-xs sm:text-sm">Student</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      B.Sc. / M.Sc.
                     </p>
                   </button>
                 </div>
 
-                {role === "CR" && (
+                {(role === "CR" || role === "STUDENT") && (
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold">
                       Select Your Batch / Session

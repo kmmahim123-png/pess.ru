@@ -216,47 +216,47 @@ export async function POST(req: Request) {
 
   const parsedDate = parseDateOnly(date);
 
-  const savedSession = await prisma.$transaction(async (tx) => {
-    let targetSessionId = sessionId || null;
+  let targetSessionId = sessionId || null;
 
-    if (targetSessionId) {
-      await tx.attendanceSession.update({
-        where: { id: targetSessionId },
-        data: {
-          date: parsedDate,
-          topic: topic?.trim() || null,
-          sessionLabel: sessionLabel || "Lecture",
-        },
-      });
-      await tx.attendanceRecord.deleteMany({
-        where: { sessionId: targetSessionId },
-      });
-    } else {
-      const created = await tx.attendanceSession.create({
-        data: {
-          courseId: course.id,
-          teacherId: user.id,
-          batchId: course.batchId,
-          date: parsedDate,
-          topic: topic?.trim() || null,
-          sessionLabel: sessionLabel || "Lecture",
-        },
-      });
-      targetSessionId = created.id;
-    }
+  if (targetSessionId) {
+    await prisma.attendanceSession.update({
+      where: { id: targetSessionId },
+      data: {
+        date: parsedDate,
+        topic: topic?.trim() || null,
+        sessionLabel: sessionLabel || "Lecture",
+      },
+    });
+    await prisma.attendanceRecord.deleteMany({
+      where: { sessionId: targetSessionId },
+    });
+  } else {
+    const created = await prisma.attendanceSession.create({
+      data: {
+        courseId: course.id,
+        teacherId: user.id,
+        batchId: course.batchId,
+        date: parsedDate,
+        topic: topic?.trim() || null,
+        sessionLabel: sessionLabel || "Lecture",
+      },
+    });
+    targetSessionId = created.id;
+  }
 
-    await tx.attendanceRecord.createMany({
-      data: dedupedRecords.map((r) => ({
-        sessionId: targetSessionId!,
+  for (const r of dedupedRecords) {
+    await prisma.attendanceRecord.create({
+      data: {
+        sessionId: targetSessionId,
         studentId: r.studentId,
         isPresent: r.isPresent,
-      })),
+      },
     });
+  }
 
-    return tx.attendanceSession.findUnique({
-      where: { id: targetSessionId! },
-      include: { records: true },
-    });
+  const savedSession = await prisma.attendanceSession.findUnique({
+    where: { id: targetSessionId },
+    include: { records: true },
   });
 
   return NextResponse.json({ ok: true, session: savedSession });

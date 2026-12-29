@@ -171,11 +171,73 @@ html {
   animation: pulseWave 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes heroCinemaPan {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  33% {
+    transform: scale(1.09) translate3d(-1.4%, -0.8%, 0);
+  }
+  66% {
+    transform: scale(1.06) translate3d(1.2%, -0.4%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes skyShimmer {
+  0% {
+    transform: translateX(-18%) translateY(0%);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(18%) translateY(-2%);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(-18%) translateY(0%);
+    opacity: 0.25;
+  }
+}
+
+.animate-hero-cinema {
+  animation: heroCinemaPan 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-sky-shimmer {
+  animation: skyShimmer 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-delayed,
   .animate-workspace-enter,
-  .animate-pulse-wave {
+  .animate-pulse-wave,
+  .animate-marquee,
+  .animate-hero-cinema,
+  .animate-sky-shimmer {
     animation: none !important;
   }
 }

@@ -82,20 +82,21 @@ export async function POST(req: Request) {
     );
   }
 
-  const [batchExists, teacherExists, duplicateCourse] = await Promise.all([
+  const [batchExists, teacherExists, batchCourses] = await Promise.all([
     prisma.batch.findUnique({ where: { id: parsed.data.batchId }, select: { id: true } }),
     prisma.user.findFirst({
       where: { id: parsed.data.teacherId, role: { in: ["TEACHER", "ADMIN"] } },
       select: { id: true },
     }),
-    prisma.course.findFirst({
-      where: {
-        code: { equals: parsed.data.code.trim(), mode: "insensitive" },
-        batchId: parsed.data.batchId,
-      },
-      select: { id: true },
+    prisma.course.findMany({
+      where: { batchId: parsed.data.batchId },
+      select: { id: true, code: true },
     }),
   ]);
+  const normalizedNewCode = parsed.data.code.trim().toLowerCase();
+  const duplicateCourse = batchCourses.find(
+    (c) => c.code.trim().toLowerCase() === normalizedNewCode
+  );
 
   if (!batchExists) {
     return NextResponse.json({ ok: false, error: "Selected batch was not found" }, { status: 404 });

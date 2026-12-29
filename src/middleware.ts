@@ -15,6 +15,20 @@ function getJwtSecret() {
   return new TextEncoder().encode(secret);
 }
 
+function applySecurityHeaders(res: NextResponse) {
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=(self)");
+  return res;
+}
+
+function homeForRole(role?: string) {
+  if (role === "CR") return "/dashboard/cr";
+  if (role === "STUDENT") return "/dashboard/student";
+  return "/dashboard";
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
@@ -38,23 +52,24 @@ export async function middleware(request: NextRequest) {
     pathname === "/forgot-password";
 
   if (isAuthPage && session?.userId) {
-    const dest = session.role === "CR" ? "/dashboard/cr" : "/dashboard";
-    return NextResponse.redirect(new URL(dest, request.url));
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(homeForRole(session.role), request.url))
+    );
   }
 
   if (pathname.startsWith("/dashboard")) {
     if (!session?.userId) {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    // Role-based route guards
-    if (pathname.startsWith("/dashboard/admin") && session.role !== "ADMIN") {
-      return NextResponse.redirect(
-        new URL(session.role === "CR" ? "/dashboard/cr" : "/dashboard", request.url)
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/login", request.url))
       );
     }
 
-    // CRs accessing root teacher dashboard or teacher-only workspaces get routed to their dedicated CR portal
+    if (pathname.startsWith("/dashboard/admin") && session.role !== "ADMIN") {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(homeForRole(session.role), request.url))
+      );
+    }
+
     const teacherOnlyPrefixes = [
       "/dashboard/attendance",
       "/dashboard/assessments",
@@ -62,24 +77,38 @@ export async function middleware(request: NextRequest) {
       "/dashboard/import",
       "/dashboard/teachers",
     ];
+
     if (
       session.role === "CR" &&
       (pathname === "/dashboard" ||
         pathname === "/dashboard/" ||
+        pathname.startsWith("/dashboard/student") ||
         teacherOnlyPrefixes.some((p) => pathname.startsWith(p)))
     ) {
-      return NextResponse.redirect(new URL("/dashboard/cr", request.url));
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/dashboard/cr", request.url))
+      );
+    }
+
+    if (
+      session.role === "STUDENT" &&
+      (pathname === "/dashboard" ||
+        pathname === "/dashboard/" ||
+        pathname.startsWith("/dashboard/cr") ||
+        pathname.startsWith("/dashboard/messages") ||
+        teacherOnlyPrefixes.some((p) => pathname.startsWith(p)))
+    ) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/dashboard/student", request.url))
+      );
     }
   }
 
-  return NextResponse.next();
+  return applySecurityHeaders(NextResponse.next());
 }
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

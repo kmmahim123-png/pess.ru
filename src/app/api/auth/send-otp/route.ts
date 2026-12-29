@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/lib/password";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isValidBdPhone, normalizeBdPhoneLocal } from "@/lib/phone";
@@ -9,7 +9,7 @@ import { sendOtpSms } from "@/lib/sms";
 const sendOtpSchema = z.object({
   phone: z.string().min(10, "Enter a valid Bangladesh mobile number"),
   purpose: z.enum(["REGISTER", "RESET"]),
-  role: z.enum(["TEACHER", "CR"]).optional(),
+  role: z.enum(["TEACHER", "CR", "STUDENT"]).optional(),
   batchId: z.string().optional().nullable(),
 });
 
@@ -54,10 +54,10 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-      if (role === "CR") {
+      if (role === "CR" || role === "STUDENT") {
         if (!batchId) {
           return NextResponse.json(
-            { ok: false, error: "Class Representatives must select their Batch / Session" },
+            { ok: false, error: "Students and CRs must select their Batch / Session" },
             { status: 400 }
           );
         }
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
     }
 
     const otp = String(crypto.randomInt(100000, 1000000));
-    const otpHash = await bcrypt.hash(otp, 10);
+    const otpHash = await hashPassword(otp);
     const expiresAt = new Date(now + 5 * 60 * 1000); // 5-minute expiry
 
     // Invalidate any previously verified/pending OTP tokens for this phone & purpose
@@ -153,7 +153,7 @@ export async function POST(req: Request) {
         otpHash,
         purpose,
         role: purpose === "REGISTER" ? role : null,
-        batchId: purpose === "REGISTER" && role === "CR" ? batchId : null,
+        batchId: purpose === "REGISTER" && (role === "CR" || role === "STUDENT") ? batchId : null,
         expiresAt,
       },
     });

@@ -1,16 +1,18 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "nodejs"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {
   ADMIN
   TEACHER
   CR
+  STUDENT
 }
 
 enum OtpPurpose {
@@ -63,6 +65,7 @@ model User {
   department      String   @default("Physical Education and Sports Science")
   batchId         String?
   batch           Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  rollNumber      String?
   isVerified      Boolean  @default(true)
   reminderMinutes Int      @default(20)
   createdAt       DateTime @default(now())
@@ -80,9 +83,12 @@ model User {
   receivedMessages   Message[]           @relation("ReceivedMessages")
   notifications      NotificationLog[]
   reportedIssues     RoomIssue[]
+  createdSurveys     ResearchSurvey[]    @relation("SurveyCreator")
+  surveyResponses    ResearchResponse[]  @relation("SurveyRespondent")
 
   @@index([role])
   @@index([batchId])
+  @@index([batchId, rollNumber])
 }
 
 model OtpVerification {
@@ -406,4 +412,56 @@ model RoomIssue {
 
   @@index([status, createdAt])
   @@index([roomId])
+}
+
+model MaterialBlob {
+  filename   String   @id
+  mimeType   String
+  base64Data String
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
+}
+
+model ResearchSurvey {
+  id                String             @id @default(cuid())
+  creatorId         String
+  creator           User               @relation("SurveyCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  title             String
+  description       String
+  courseCode        String?
+  targetBatchesJson String             @default("[]")
+  consentText       String
+  questionsJson     String             @default("[]")
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  responses ResearchResponse[]
+
+  @@index([creatorId])
+  @@index([isActive, createdAt])
+}
+
+model ResearchResponse {
+  id              String         @id @default(cuid())
+  surveyId        String
+  survey          ResearchSurvey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  respondentId    String
+  respondent      User           @relation("SurveyRespondent", fields: [respondentId], references: [id], onDelete: Cascade)
+  respondentRoll  String?
+  respondentBatch String?
+  answersJson     String         @default("{}")
+  consentedAt     DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+
+  @@unique([surveyId, respondentId])
+  @@index([surveyId])
+  @@index([respondentId])
+}
+
+model SystemHeartbeat {
+  id       String   @id @default("supabase-keep-alive")
+  pingedAt DateTime @default(now())
+  source   String   @default("vercel-cron")
+  note     String?
 }

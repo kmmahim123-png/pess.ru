@@ -34,7 +34,7 @@ export interface AuthenticatedUser {
   id: string;
   phone: string;
   name: string;
-  role: "ADMIN" | "TEACHER" | "CR";
+  role: "ADMIN" | "TEACHER" | "CR" | "STUDENT";
   designation: string | null;
   department: string;
   batchId: string | null;
@@ -135,7 +135,50 @@ export function DashboardShell({
   }
 
   const navItems =
-    user.role === "CR"
+    user.role === "STUDENT"
+      ? [
+          {
+            href: "/dashboard/student",
+            icon: GraduationCap,
+            en: "Student Portal",
+            bn: "স্টুডেন্ট পোর্টাল",
+            mobileEn: "Home",
+            mobileBn: "হোম",
+          },
+          {
+            href: "/dashboard/routine",
+            icon: CalendarDays,
+            en: "Batch Routine",
+            bn: "ব্যাচ রুটিন",
+            mobileEn: "Routine",
+            mobileBn: "রুটিন",
+          },
+          {
+            href: "/dashboard/materials",
+            icon: BookOpen,
+            en: "Slides & PDFs",
+            bn: "স্লাইড ও PDF",
+            mobileEn: "Slides",
+            mobileBn: "স্লাইড",
+          },
+          {
+            href: "/dashboard/research-surveys",
+            icon: Sparkles,
+            en: "Thesis Research",
+            bn: "থিসিস ডেটা",
+            mobileEn: "Research",
+            mobileBn: "রিসার্চ",
+          },
+          {
+            href: "/dashboard/settings",
+            icon: Settings,
+            en: "Settings",
+            bn: "সেটিংস",
+            mobileEn: "Settings",
+            mobileBn: "সেটিংস",
+          },
+        ]
+      : user.role === "CR"
       ? [
           {
             href: "/dashboard/cr",
@@ -168,6 +211,14 @@ export function DashboardShell({
             bn: "শিক্ষক চ্যাট",
             mobileEn: "Chat",
             mobileBn: "চ্যাট",
+          },
+          {
+            href: "/dashboard/research-surveys",
+            icon: Sparkles,
+            en: "Thesis Research",
+            bn: "থিসিস ডেটা",
+            mobileEn: "Research",
+            mobileBn: "রিসার্চ",
           },
           {
             href: "/dashboard/settings",
@@ -250,6 +301,14 @@ export function DashboardShell({
             bn: "CR মেসেজিং",
             mobileEn: "Chat",
             mobileBn: "চ্যাট",
+          },
+          {
+            href: "/dashboard/research-surveys",
+            icon: Sparkles,
+            en: "Thesis Research",
+            bn: "থিসিস ডেটা",
+            mobileEn: "Research",
+            mobileBn: "রিসার্চ",
           },
           ...(user.role === "ADMIN"
             ? [
@@ -372,7 +431,7 @@ export function DashboardShell({
               className="hidden sm:inline-flex bg-white/15 hover:bg-white/25 text-white border-white/25 hover:text-white h-9"
             />
 
-            {user.role !== "CR" && (
+            {(user.role === "TEACHER" || user.role === "ADMIN") && (
               <Button
                 asChild
                 size="sm"

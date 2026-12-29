@@ -88,6 +88,20 @@ const DEMO_ACCOUNTS = [
     phone: "01722000003",
     password: "Password123!",
   },
+  {
+    role: "STUDENT",
+    label: "Student — 3Y1S (Roll 2210876101)",
+    name: "Tanvir Ahmed (Student)",
+    phone: "01733000003",
+    password: "Password123!",
+  },
+  {
+    role: "STUDENT",
+    label: "Student — 4Y1S (Thesis Senior)",
+    name: "Farhana Akter (4Y1S)",
+    phone: "01733000004",
+    password: "Password123!",
+  },
 ];
 
 export default function LoginPage() {
@@ -128,7 +142,12 @@ export default function LoginPage() {
         variant: "success",
       });
 
-      const target = data.user.role === "CR" ? "/dashboard/cr" : "/dashboard";
+      const target =
+        data.user.role === "CR"
+          ? "/dashboard/cr"
+          : data.user.role === "STUDENT"
+          ? "/dashboard/student"
+          : "/dashboard";
       router.push(target);
       router.refresh();
     } catch {

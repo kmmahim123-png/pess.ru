@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -80,7 +80,7 @@ export async function PATCH(req: Request) {
         { status: 400 }
       );
     }
-    const valid = await bcrypt.compare(
+    const valid = await verifyPassword(
       parsed.data.currentPassword,
       user.passwordHash
     );
@@ -90,7 +90,7 @@ export async function PATCH(req: Request) {
         { status: 400 }
       );
     }
-    data.passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    data.passwordHash = await hashPassword(parsed.data.newPassword);
   }
 
   const updated = await prisma.user.update({

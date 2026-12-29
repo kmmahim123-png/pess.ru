@@ -1,7 +1,4 @@
 import { NextResponse } from "next/server";
-import fs from "fs/promises";
-import { existsSync } from "fs";
-import path from "path";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -15,22 +12,29 @@ const MIME_MAP: Record<string, string> = {
   ".doc": "application/msword",
 };
 
+function getExt(name: string): string {
+  const idx = name.lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx).toLowerCase() : "";
+}
+
 export async function GET(
   _req: Request,
-  { params }: { params: { filename: string } }
+  context: { params: Promise<{ filename: string }> }
 ) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  const safeName = path.basename(params.filename || "");
+  const resolvedParams = await context.params;
+  const rawName = resolvedParams?.filename || "";
+  const safeName = rawName.split("/").pop()?.split("\\").pop() || "";
   if (!safeName || safeName.includes("..")) {
     return NextResponse.json({ ok: false, error: "Invalid filename" }, { status: 400 });
   }
 
-  // Scope CR downloads to study materials belonging to their own batch
-  if (user.role === "CR") {
+  // Scope CR & Student downloads to study materials belonging to their own batch
+  if (user.role === "CR" || user.role === "STUDENT") {
     if (!user.batchId) {
       return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
     }
@@ -50,27 +54,17 @@ export async function GET(
     }
   }
 
-  const storagePath = path.join(process.cwd(), "storage", "materials", safeName);
-  const legacyPath = path.join(
-    process.cwd(),
-    "public",
-    "uploads",
-    "materials",
-    safeName
-  );
-  const filePath = existsSync(storagePath)
-    ? storagePath
-    : existsSync(legacyPath)
-    ? legacyPath
-    : null;
+  const blob = await prisma.materialBlob.findUnique({
+    where: { filename: safeName },
+  });
 
-  if (!filePath) {
+  if (!blob) {
     return NextResponse.json({ ok: false, error: "File not found" }, { status: 404 });
   }
 
-  const ext = path.extname(safeName).toLowerCase();
-  const contentType = MIME_MAP[ext] || "application/octet-stream";
-  const fileBuffer = await fs.readFile(filePath);
+  const ext = getExt(safeName);
+  const contentType = blob.mimeType || MIME_MAP[ext] || "application/octet-stream";
+  const fileBuffer = Buffer.from(blob.base64Data, "base64");
 
   return new NextResponse(fileBuffer, {
     status: 200,

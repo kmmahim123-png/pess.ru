@@ -1,16 +1,31 @@
 import { NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { convertOfficeToPdf } from "@/lib/pdf-converter";
+import { convertOfficeBufferToPdf } from "@/lib/pdf-converter";
 import { notifyBatchCRs } from "@/lib/push";
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".pptx", ".ppt", ".docx", ".doc"]);
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25MB
+// D1 row limit friendly cap (8 MB per upload, plenty for lecture slides & PDFs)
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
-function getMaterialsStorageDir() {
-  return path.join(process.cwd(), "storage", "materials");
+const MIME_MAP: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".pptx":
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".ppt": "application/ms-powerpoint",
+  ".docx":
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".doc": "application/msword",
+};
+
+function getExtension(filename: string): string {
+  const idx = filename.lastIndexOf(".");
+  return idx >= 0 ? filename.slice(idx).toLowerCase() : "";
+}
+
+function getBaseName(url: string): string {
+  const parts = url.split("/");
+  return parts[parts.length - 1] || "";
 }
 
 export async function GET(req: Request) {
@@ -24,7 +39,7 @@ export async function GET(req: Request) {
   const sessionYear = searchParams.get("sessionYear");
 
   const where: Record<string, unknown> = {};
-  if (user.role === "CR") {
+  if (user.role === "CR" || user.role === "STUDENT") {
     if (!user.batchId) {
       return NextResponse.json({ ok: true, materials: [], reusableArchive: [] });
     }
@@ -46,14 +61,10 @@ export async function GET(req: Request) {
     },
   });
 
-  // Fetch reusable previous-session slides for teachers/admins
   let reusableArchive: typeof materials = [];
   if (user.role === "TEACHER" || user.role === "ADMIN") {
     reusableArchive = await prisma.studyMaterial.findMany({
-      where:
-        user.role === "TEACHER"
-          ? { teacherId: user.id }
-          : {},
+      where: user.role === "TEACHER" ? { teacherId: user.id } : {},
       orderBy: { createdAt: "desc" },
       take: 60,
       include: {
@@ -161,7 +172,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, reusedCount: cloned.length, materials: cloned });
   }
 
-  // Branch B: File Upload + Server-Side Auto-PDF Conversion (multipart/form-data)
+  // Branch B: File Upload + Pure-Workers Auto-PDF Conversion -> Cloudflare D1 Blob Storage
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
@@ -185,12 +196,12 @@ export async function POST(req: Request) {
 
     if (file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { ok: false, error: "File exceeds maximum allowed size (25 MB)" },
+        { ok: false, error: "File exceeds maximum allowed size (8 MB)" },
         { status: 413 }
       );
     }
 
-    const ext = path.extname(file.name).toLowerCase();
+    const ext = getExtension(file.name);
     if (!ALLOWED_EXTENSIONS.has(ext)) {
       return NextResponse.json(
         {
@@ -215,34 +226,60 @@ export async function POST(req: Request) {
       );
     }
 
-    const uploadDir = getMaterialsStorageDir();
-    await fs.mkdir(uploadDir, { recursive: true });
-
     const safeStem = file.name
       .replace(/\.[^/.]+$/, "")
       .replace(/[^a-zA-Z0-9_-]/g, "-")
       .slice(0, 60);
     const uniqueBase = `${Date.now()}-${safeStem}`;
     const savedFileName = `${uniqueBase}${ext}`;
-    const savedFilePath = path.join(uploadDir, savedFileName);
 
-    const bytes = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(savedFilePath, bytes);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const base64Original = Buffer.from(bytes).toString("base64");
+
+    await prisma.materialBlob.upsert({
+      where: { filename: savedFileName },
+      update: {
+        mimeType: MIME_MAP[ext] || "application/octet-stream",
+        base64Data: base64Original,
+        sizeBytes: bytes.length,
+      },
+      create: {
+        filename: savedFileName,
+        mimeType: MIME_MAP[ext] || "application/octet-stream",
+        base64Data: base64Original,
+        sizeBytes: bytes.length,
+      },
+    });
 
     const originalFileUrl = `/api/materials/file/${savedFileName}`;
     let pdfFileUrl: string | null = ext === ".pdf" ? originalFileUrl : null;
     let conversionMethod = "native-pdf";
 
     if (ext !== ".pdf") {
-      const conversion = await convertOfficeToPdf({
-        inputPath: savedFilePath,
-        outDir: uploadDir,
+      const conversion = await convertOfficeBufferToPdf({
+        buffer: bytes,
+        ext,
         title,
         courseCode: course.code,
       });
       conversionMethod = conversion.method;
-      if (conversion.converted && conversion.pdfFilePath) {
-        pdfFileUrl = `/api/materials/file/${path.basename(conversion.pdfFilePath)}`;
+      if (conversion.converted && conversion.pdfBytes) {
+        const pdfFileName = `${uniqueBase}.pdf`;
+        await prisma.materialBlob.upsert({
+          where: { filename: pdfFileName },
+          update: {
+            mimeType: "application/pdf",
+            base64Data: Buffer.from(conversion.pdfBytes).toString("base64"),
+            sizeBytes: conversion.pdfBytes.length,
+          },
+          create: {
+            filename: pdfFileName,
+            mimeType: "application/pdf",
+            base64Data: Buffer.from(conversion.pdfBytes).toString("base64"),
+            sizeBytes: conversion.pdfBytes.length,
+          },
+        });
+        pdfFileUrl = `/api/materials/file/${pdfFileName}`;
       }
     }
 
@@ -266,7 +303,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // Notify Batch CR(s) with direct link to newly converted PDF
     await notifyBatchCRs({
       batchId: course.batchId,
       title: `📄 New Lecture Slide Uploaded — ${course.code}`,
@@ -314,7 +350,6 @@ export async function DELETE(req: Request) {
 
   await prisma.studyMaterial.delete({ where: { id } });
 
-  // Clean up orphaned files from disk if no other StudyMaterial record references them
   const candidateUrls = Array.from(
     new Set([mat.originalFileUrl, mat.pdfFileUrl].filter((u): u is string => Boolean(u)))
   );
@@ -325,12 +360,11 @@ export async function DELETE(req: Request) {
       },
     });
     if (stillReferenced === 0 && url.startsWith("/api/materials/file/")) {
-      const safeName = path.basename(url);
+      const safeName = getBaseName(url);
       if (safeName && !safeName.includes("..")) {
-        const storagePath = path.join(getMaterialsStorageDir(), safeName);
-        const legacyPath = path.join(process.cwd(), "public", "uploads", "materials", safeName);
-        await fs.unlink(storagePath).catch(() => {});
-        await fs.unlink(legacyPath).catch(() => {});
+        await prisma.materialBlob
+          .delete({ where: { filename: safeName } })
+          .catch(() => {});
       }
     }
   }

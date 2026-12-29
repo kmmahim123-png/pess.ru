@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/lib/password";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { normalizeBdPhoneLocal } from "@/lib/phone";
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const passwordHash = await hashPassword(newPassword);
     await prisma.user.update({
       where: { id: user.id },
       data: { passwordHash },
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
       name: user.name,
       batchId: user.batchId,
     });
-    setAuthCookie(token);
+    await setAuthCookie(token);
 
     return NextResponse.json({
       ok: true,

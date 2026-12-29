@@ -9,5 +9,14 @@ out/
 next-env.d.ts
 public/uploads/materials/*
 !public/uploads/materials/.gitkeep
+# Local generated files
+.prisma-seed/
+.cf-secrets.json
+.cloudflare/
+dev.db
+.wrangler/
+dist/
 storage/materials/*
 !storage/materials/.gitkeep
+.vinext/
+.cloudflare/

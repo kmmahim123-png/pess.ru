@@ -3,11 +3,15 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createAndPushNotification } from "@/lib/push";
+import { decryptSensitiveText, encryptSensitiveText } from "@/lib/crypto";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
+  if (user.role === "STUDENT") {
+    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
   // Fail-closed for any CR account without a batchId
@@ -72,8 +76,11 @@ export async function GET(req: Request) {
   let messages: Array<unknown> = [];
 
   if (activeCourseId) {
-    messages = await prisma.message.findMany({
-      where: { courseId: activeCourseId },
+    const rawMessages = await prisma.message.findMany({
+      where: {
+        courseId: activeCourseId,
+        OR: [{ senderId: user.id }, { receiverId: user.id }],
+      },
       orderBy: { createdAt: "asc" },
       take: 150,
       include: {
@@ -81,6 +88,12 @@ export async function GET(req: Request) {
         receiver: { select: { id: true, name: true, role: true } },
       },
     });
+    messages = await Promise.all(
+      rawMessages.map(async (m) => ({
+        ...m,
+        content: await decryptSensitiveText(m.content),
+      }))
+    );
 
     // Mark messages sent to current user in this thread as read
     await prisma.message.updateMany({
@@ -111,8 +124,8 @@ const sendMessageSchema = z.object({
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  if (!user || user.role === "STUDENT") {
+    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
   let body: unknown;
@@ -167,18 +180,20 @@ export async function POST(req: Request) {
     targetReceiverId = course.batch.users[0]?.id || course.teacherId;
   }
 
-  const created = await prisma.message.create({
+  const encryptedContent = await encryptSensitiveText(parsed.data.content);
+  const createdRaw = await prisma.message.create({
     data: {
       courseId: course.id,
       senderId: user.id,
       receiverId: targetReceiverId,
-      content: parsed.data.content,
+      content: encryptedContent,
     },
     include: {
       sender: { select: { id: true, name: true, role: true, designation: true } },
       receiver: { select: { id: true, name: true, role: true } },
     },
   });
+  const created = { ...createdRaw, content: parsed.data.content };
 
   if (targetReceiverId && targetReceiverId !== user.id) {
     await createAndPushNotification({

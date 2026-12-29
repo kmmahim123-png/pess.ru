@@ -8,7 +8,7 @@ import {
   parseDhakaDateTime,
   timesOverlap,
 } from "@/lib/utils";
-import type { DayOfWeek, DutyCategory } from "@prisma/client";
+import type { DayOfWeek, DutyCategory } from "@/generated/prisma/client";
 
 const importSchema = z.object({
   replaceExistingRoutine: z.boolean().optional().default(false),
@@ -145,7 +145,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const tx = prisma;
+    const result = await (async () => {
       let importedClasses = 0;
       let importedDuties = 0;
       let importedTopics = 0;
@@ -259,12 +260,13 @@ export async function POST(req: Request) {
           }
 
           // 1d. Match or Create Course (enforce teacher ownership)
-          let course = await tx.course.findFirst({
-            where: {
-              code: { equals: cls.courseCode.trim(), mode: "insensitive" },
-              batchId: batch.id,
-            },
+          const batchCourses = await tx.course.findMany({
+            where: { batchId: batch.id },
           });
+          let course =
+            batchCourses.find(
+              (c) => c.code.trim().toLowerCase() === cls.courseCode.trim().toLowerCase()
+            ) ?? null;
           if (course && user.role === "TEACHER" && course.teacherId !== user.id) {
             throw new ImportHttpError(
               `Course "${course.code}" (${batch.name}) belongs to another faculty member`,
@@ -426,7 +428,7 @@ export async function POST(req: Request) {
         importedTopics,
         importedStudents,
       };
-    });
+    })();
 
     return NextResponse.json({
       ok: true,

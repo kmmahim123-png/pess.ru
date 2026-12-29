@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { parseDhakaDateTime } from "@/lib/utils";
+import { decryptSensitiveText, encryptSensitiveText } from "@/lib/crypto";
 
 const THESIS_STATUSES = [
   "PROPOSAL",
@@ -22,13 +23,21 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
-  const thesisStudents = await prisma.thesisStudent.findMany({
-    where: user.role === "TEACHER" ? { teacherId: user.id } : {},
+  // Strictly isolated to the owning faculty member (no cross-teacher or admin snooping on private notes)
+  const rawThesis = await prisma.thesisStudent.findMany({
+    where: { teacherId: user.id },
     orderBy: { updatedAt: "desc" },
     include: {
       teacher: { select: { id: true, name: true, designation: true } },
     },
   });
+
+  const thesisStudents = await Promise.all(
+    rawThesis.map(async (t) => ({
+      ...t,
+      notes: t.notes ? await decryptSensitiveText(t.notes) : null,
+    }))
+  );
 
   return NextResponse.json({ ok: true, thesisStudents });
 }
@@ -83,7 +92,8 @@ export async function POST(req: Request) {
     }
   }
 
-  const created = await prisma.thesisStudent.create({
+  const rawNotes = parsed.data.notes?.trim() || null;
+  const createdRaw = await prisma.thesisStudent.create({
     data: {
       teacherId: user.id,
       studentName: parsed.data.studentName,
@@ -92,11 +102,14 @@ export async function POST(req: Request) {
       topicTitle: parsed.data.topicTitle,
       status: parsed.data.status,
       nextMeetingAt: nextMeetingDate,
-      notes: parsed.data.notes?.trim() || null,
+      notes: rawNotes ? await encryptSensitiveText(rawNotes) : null,
     },
   });
 
-  return NextResponse.json({ ok: true, thesisStudent: created });
+  return NextResponse.json({
+    ok: true,
+    thesisStudent: { ...createdRaw, notes: rawNotes },
+  });
 }
 
 export async function PATCH(req: Request) {
@@ -126,13 +139,16 @@ export async function PATCH(req: Request) {
   if (!existing) {
     return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
   }
-  if (user.role === "TEACHER" && existing.teacherId !== user.id) {
+  if (existing.teacherId !== user.id) {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
   const data: Record<string, unknown> = {};
   if (status) data.status = status;
-  if (notes !== undefined) data.notes = notes ? notes.trim() : null;
+  const plainNotes = notes !== undefined ? (notes ? notes.trim() : null) : undefined;
+  if (plainNotes !== undefined) {
+    data.notes = plainNotes ? await encryptSensitiveText(plainNotes) : null;
+  }
   if (topicTitle) data.topicTitle = topicTitle;
   if (nextMeetingAt !== undefined) {
     if (!nextMeetingAt) {
@@ -149,12 +165,18 @@ export async function PATCH(req: Request) {
     }
   }
 
-  const updated = await prisma.thesisStudent.update({
+  const updatedRaw = await prisma.thesisStudent.update({
     where: { id },
     data,
   });
 
-  return NextResponse.json({ ok: true, thesisStudent: updated });
+  return NextResponse.json({
+    ok: true,
+    thesisStudent: {
+      ...updatedRaw,
+      notes: updatedRaw.notes ? await decryptSensitiveText(updatedRaw.notes) : null,
+    },
+  });
 }
 
 export async function DELETE(req: Request) {
@@ -173,7 +195,7 @@ export async function DELETE(req: Request) {
   if (!existing) {
     return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
   }
-  if (user.role === "TEACHER" && existing.teacherId !== user.id) {
+  if (existing.teacherId !== user.id) {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
