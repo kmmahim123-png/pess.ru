@@ -174,15 +174,17 @@ export default function LoginPage() {
       />
       <div className="relative z-10 w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-3">
+          <Link href="/" className="inline-flex items-center gap-3 rounded-2xl bg-white/95 p-2 shadow-md">
             <img
               src="/logo.png"
               alt="RU PESS Crest"
-              className="h-16 w-16 object-contain"
+              className="h-14 w-14 object-contain"
             />
           </Link>
-          <h1 className="text-2xl font-extrabold tracking-tight">DeptSync RU</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
+            DeptSync RU
+          </h1>
+          <p className="text-xs sm:text-sm text-blue-100/90">
             Department of Physical Education &amp; Sports Science • University of Rajshahi
           </p>
           <InstallPwaButton variant="outline" size="sm" />
@@ -263,10 +265,10 @@ export default function LoginPage() {
         </Card>
 
         {/* Pre-seeded RU Demo Accounts Quick Fill */}
-        <Card className="bg-muted/35 border-dashed">
+        <Card className="bg-white/95 backdrop-blur-md border-white/25 shadow-lg">
           <CardContent className="p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#062A4C] flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-cyan-700" />
                 1-Click Demo Login (RU Pre-Seeded Accounts)
               </p>

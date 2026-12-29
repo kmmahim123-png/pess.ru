@@ -424,11 +424,11 @@ export default function PessRajshahiPublicWebsite() {
           src="/images/dept/dept-campus-courtyard.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none select-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#002244]/90 via-[#003B6F]/85 to-[#002D52]/95 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-[#002244]/82 via-[#003B6F]/76 to-[#002D52]/86 pointer-events-none"
         />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
