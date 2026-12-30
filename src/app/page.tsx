@@ -278,21 +278,21 @@ export default function PessRajshahiPublicWebsite() {
       {/* 2. CLEAN CINEMATIC DRIFTING-CLOUD RAJSHAHI UNIVERSITY HERO            */}
       {/* ===================================================================== */}
       <section className="relative bg-[#003B6F] text-white overflow-hidden min-h-[560px] sm:min-h-[670px] flex flex-col justify-between">
-        {/* Seamless 26s Drone-Glide Motion on Rajshahi University Administration Building */}
+        {/* Seamless Motion on PESS Department Corridor & Signboard */}
         <img
-          src="/images/ru-campus-hero.jpg"
-          alt="University of Rajshahi Administration Building & Dr. Shamsuzzoha Memorial"
-          className="animate-hero-cinema absolute inset-0 w-full h-full object-cover object-center"
+          src="/images/dept/dept-corridor-bn.jpg"
+          alt="Department of Physical Education & Sports Science, University of Rajshahi"
+          className="animate-hero-cinema absolute inset-0 w-full h-full object-cover object-[50%_24%]"
         />
 
-        {/* Deep Blue Sky Blend at Top + Bottom Edge Vignette */}
+        {/* Subtle Top & Bottom Edge Vignette so Signboard & Corridor Stay Clear */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#003B6F]/90 via-[#003B6F]/45 to-transparent"
+          className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#002244]/75 via-[#002244]/25 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/65 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/70 to-transparent"
         />
 
         {/* Layered Drifting Clouds Flying Across the Sky (Left -> Right) */}
