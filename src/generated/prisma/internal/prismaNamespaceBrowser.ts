@@ -73,7 +73,8 @@ export const ModelName = {
   MaterialBlob: 'MaterialBlob',
   ResearchSurvey: 'ResearchSurvey',
   ResearchResponse: 'ResearchResponse',
-  SystemHeartbeat: 'SystemHeartbeat'
+  SystemHeartbeat: 'SystemHeartbeat',
+  DepartmentNotice: 'DepartmentNotice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -429,6 +430,22 @@ export const SystemHeartbeatScalarFieldEnum = {
 } as const
 
 export type SystemHeartbeatScalarFieldEnum = (typeof SystemHeartbeatScalarFieldEnum)[keyof typeof SystemHeartbeatScalarFieldEnum]
+
+
+export const DepartmentNoticeScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  title: 'title',
+  body: 'body',
+  category: 'category',
+  targetBatch: 'targetBatch',
+  isPinned: 'isPinned',
+  isPublic: 'isPublic',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentNoticeScalarFieldEnum = (typeof DepartmentNoticeScalarFieldEnum)[keyof typeof DepartmentNoticeScalarFieldEnum]
 
 
 export const SortOrder = {

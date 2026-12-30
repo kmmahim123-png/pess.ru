@@ -156,3 +156,8 @@ export type ResearchResponse = Prisma.ResearchResponseModel
  * 
  */
 export type SystemHeartbeat = Prisma.SystemHeartbeatModel
+/**
+ * Model DepartmentNotice
+ * 
+ */
+export type DepartmentNotice = Prisma.DepartmentNoticeModel

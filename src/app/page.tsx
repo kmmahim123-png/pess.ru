@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -43,9 +43,11 @@ import {
   BANGLADESH_CAREERS,
   GLOBAL_CAREERS,
   PART_TIME_AND_INSTRUCTORS,
+  PESS_ADMISSION_GUIDE,
   PUBLIC_FACULTY,
   PUBLIC_RESEARCH_PAPERS,
   SPORTS_SCIENCE_PILLARS,
+  type PublicFacultyMember,
   type PublicResearchPaper,
 } from "@/data/pess-public-data";
 
@@ -61,8 +63,13 @@ const DISCIPLINES = [
 const DEPT_GALLERY_PHOTOS = [
   {
     src: "/images/dept/dept-faculty-group.jpg",
-    title: "PESS Faculty & Students",
-    subtitle: "Department of Physical Education & Sports Science, University of Rajshahi",
+    title: "Department of Physical Education & Sports Science",
+    subtitle: "University of Rajshahi — Academic Wing",
+  },
+  {
+    src: "/images/dept/dept-classroom-group.jpg",
+    title: "Classroom & Academic Session",
+    subtitle: "Department of Physical Education & Sports Science, RU",
   },
   {
     src: "/images/dept/dept-corridor-en.jpg",
@@ -108,8 +115,30 @@ export default function PessRajshahiPublicWebsite() {
     useState<(typeof DISCIPLINES)[number]>("All");
   const [paperSearch, setPaperSearch] = useState("");
   const [activePaper, setActivePaper] = useState<PublicResearchPaper | null>(null);
+  const [activeFaculty, setActiveFaculty] = useState<PublicFacultyMember | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [activePhoto, setActivePhoto] = useState<(typeof DEPT_GALLERY_PHOTOS)[number] | null>(null);
+  const [liveNotices, setLiveNotices] = useState<
+    Array<{
+      id: string;
+      title: string;
+      body: string;
+      category: string;
+      createdAt: string;
+      author?: { name: string };
+    }>
+  >([]);
+
+  useEffect(() => {
+    fetch("/api/notices?public=1")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.notices)) {
+          setLiveNotices(d.notices);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const filteredPapers = useMemo(() => {
     const q = paperSearch.trim().toLowerCase();
@@ -540,28 +569,134 @@ export default function PessRajshahiPublicWebsite() {
             </Link>
           </div>
 
-          {/* Simple Notice Board */}
-          <div className="rounded-2xl bg-white border border-[#003B6F]/10 p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
-              <h3 className="font-serif text-lg font-bold text-[#062A4C]">
-                Department Notice
-              </h3>
-              <span className="h-2.5 w-2.5 rounded-full bg-[#F4C327]" />
+          {/* Simple Notice Board (Live from Teacher Panel + Official Highlights) */}
+          <div className="rounded-2xl bg-white border border-[#003B6F]/10 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
+                <h3 className="font-serif text-lg font-bold text-[#062A4C]">
+                  Department Notice
+                </h3>
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F4C327]" />
+              </div>
+              {liveNotices.length > 0 ? (
+                <ul className="space-y-2.5 text-xs">
+                  {liveNotices.slice(0, 4).map((n) => (
+                    <li key={n.id} className="border-b border-slate-100 last:border-0 pb-2 last:pb-0">
+                      <span className="font-semibold text-[#003B6F] block">
+                        [{n.category}] {n.title}
+                      </span>
+                      <span className="text-[#555D66] line-clamp-2">{n.body}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="space-y-3 text-xs">
+                  <li>
+                    <span className="font-semibold text-[#003B6F]">20 Dec 2026:</span>{" "}
+                    Official B.Sc. &amp; M.Sc. Routine (94 weekly slots) active in DeptSync RU.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#003B6F]">Incourse &amp; Labs:</span>{" "}
+                    Sun–Thu Morning (7–10 AM), Day (10 AM–1 PM) &amp; Afternoon (2–4 PM).
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#003B6F]">Chairman:</span>{" "}
+                    Prof. Dr. M. Matiar Rahman (MR), Dept. of PESS, RU.
+                  </li>
+                </ul>
+              )}
             </div>
-            <ul className="space-y-3 text-xs">
-              <li>
-                <span className="font-semibold text-[#003B6F]">20 Dec 2026:</span>{" "}
-                Official B.Sc. &amp; M.Sc. Routine (94 weekly slots) active in DeptSync RU.
-              </li>
-              <li>
-                <span className="font-semibold text-[#003B6F]">Incourse &amp; Labs:</span>{" "}
-                Sun–Thu Morning (7–10 AM), Day (10 AM–1 PM) &amp; Afternoon (2–4 PM).
-              </li>
-              <li>
-                <span className="font-semibold text-[#003B6F]">Chairman:</span>{" "}
-                Prof. Dr. Md. Matiar Rahman (MR), Dept. of PESS, RU.
-              </li>
-            </ul>
+            <Link
+              href="/login"
+              className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#003B6F] hover:text-[#C68B19]"
+            >
+              <span>Teacher Notice Panel</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 5B. HOW TO JOIN PESS — ADMISSION & PRACTICAL EXAM GUIDE               */}
+      {/* ===================================================================== */}
+      <section id="admission" className="py-16 bg-white border-t border-[#003B6F]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1.5">
+              Admission Pathway · ভর্তি নির্দেশিকা
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#062A4C]">
+              How to Get Admitted to PESS, University of Rajshahi
+            </h2>
+            <p className="mt-2 text-sm text-[#555D66]">
+              রাজশাহী বিশ্ববিদ্যালয়ের <strong className="text-[#062A4C]">A ইউনিট</strong> ও{" "}
+              <strong className="text-[#062A4C]">C ইউনিট</strong> ভর্তি পরীক্ষার OMR উত্তরপত্রে{" "}
+              <strong className="text-[#003B6F]">“শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান”</strong>{" "}
+              অপশনটির বৃত্ত ভরাট করে MCQ পরীক্ষায় উত্তীর্ণ হলেই বাধ্যতামূলক ব্যবহারিক পরীক্ষায় অংশগ্রহণের সুযোগ পাওয়া যায়।
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+            {PESS_ADMISSION_GUIDE.steps.map((st) => (
+              <div
+                key={st.step}
+                className="rounded-2xl bg-[#F6F4EE] border border-[#003B6F]/10 p-5"
+              >
+                <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#003B6F] text-[#F4C327] mb-2.5">
+                  {st.step}
+                </span>
+                <h3 className="text-base font-bold text-[#062A4C]">{st.title}</h3>
+                <p className="text-xs font-semibold text-[#C68B19] mt-0.5">{st.bnTitle}</p>
+                <p className="text-xs sm:text-sm text-[#555D66] mt-2 leading-relaxed">
+                  {st.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 rounded-2xl bg-[#003B6F] text-white p-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#F4C327] mb-1">
+                Mandatory Practical Test
+              </p>
+              <h3 className="text-xl font-bold mb-4">
+                4 Practical Exam Events (ব্যবহারিক পরীক্ষার ৪টি ইভেন্ট)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {PESS_ADMISSION_GUIDE.practicalEvents.map((ev) => (
+                  <div
+                    key={ev.num}
+                    className="rounded-xl bg-[#002D52] border border-white/12 p-4"
+                  >
+                    <span className="text-[11px] font-extrabold text-[#F4C327]">
+                      EVENT {ev.num}
+                    </span>
+                    <h4 className="text-sm font-bold mt-0.5">{ev.name}</h4>
+                    <p className="text-xs text-blue-100/85 mt-1.5 leading-relaxed">
+                      {ev.scoring}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl bg-[#F6F4EE] border border-[#003B6F]/10 p-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1">
+                Candidate Checklist
+              </p>
+              <h3 className="text-lg font-bold text-[#062A4C] mb-3">
+                Key Practical Exam Instructions
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#555D66]">
+                {PESS_ADMISSION_GUIDE.instructions.map((ins, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#003B6F] shrink-0 mt-0.5" />
+                    <span>{ins}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -610,9 +745,17 @@ export default function PessRajshahiPublicWebsite() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <div className="h-12 w-12 rounded-full bg-[#003B6F] text-white flex items-center justify-center font-serif font-bold text-sm">
-                      {member.code}
-                    </div>
+                    {member.photoUrl ? (
+                      <img
+                        src={member.photoUrl}
+                        alt={member.name}
+                        className="h-14 w-14 rounded-full object-cover border-2 border-[#003B6F]/20 shadow-sm shrink-0"
+                      />
+                    ) : (
+                      <div className="h-14 w-14 rounded-full bg-[#003B6F] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                        {member.code}
+                      </div>
+                    )}
                     <Badge variant="outline" className="text-[10px] bg-white">
                       {member.isChairman ? "Chairman" : "Dept. Faculty"}
                     </Badge>
@@ -626,10 +769,24 @@ export default function PessRajshahiPublicWebsite() {
                   <p className="text-xs text-[#555D66] mt-1.5 leading-relaxed">
                     {member.qualification}
                   </p>
+                  {member.email && (
+                    <p className="text-[11px] text-[#003B6F] mt-1 font-medium">
+                      {member.email}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-3 pt-2.5 border-t border-[#003B6F]/10 text-[11px] font-medium text-[#003B6F]">
-                  {member.specialization}
-                </p>
+                <div className="mt-3 pt-2.5 border-t border-[#003B6F]/10 flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-[#003B6F] line-clamp-1">
+                    {member.specialization}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveFaculty(member)}
+                    className="shrink-0 text-[11px] font-bold text-[#003B6F] hover:text-[#C68B19] underline"
+                  >
+                    View CV
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -718,8 +875,8 @@ export default function PessRajshahiPublicWebsite() {
               </div>
             </button>
 
-            {/* 4 Supporting Photos */}
-            <div className="md:col-span-6 grid grid-cols-2 gap-4">
+            {/* 5 Supporting Photos */}
+            <div className="md:col-span-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-4">
               {DEPT_GALLERY_PHOTOS.slice(1).map((photo) => (
                 <button
                   key={photo.src}
@@ -919,6 +1076,94 @@ export default function PessRajshahiPublicWebsite() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* FACULTY CV & PROFILE MODAL */}
+      <Dialog open={!!activeFaculty} onOpenChange={(o) => !o && setActiveFaculty(null)}>
+        <DialogContent className="max-w-xl">
+          {activeFaculty && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3.5">
+                  {activeFaculty.photoUrl && (
+                    <img
+                      src={activeFaculty.photoUrl}
+                      alt={activeFaculty.name}
+                      className="h-16 w-16 rounded-full object-cover border-2 border-[#003B6F]/20"
+                    />
+                  )}
+                  <div>
+                    <DialogTitle className="font-serif text-lg text-[#062A4C]">
+                      {activeFaculty.name}
+                    </DialogTitle>
+                    <DialogDescription>
+                      {activeFaculty.designation} · Dept. of PESS, RU
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+              <div className="space-y-3 text-sm text-[#555D66] mt-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#003B6F]">
+                    Academic Qualifications
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#062A4C] mt-0.5">
+                    {activeFaculty.qualification}
+                  </p>
+                </div>
+                {activeFaculty.experience && (
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#003B6F]">
+                      Position &amp; Experience
+                    </p>
+                    <p className="text-xs sm:text-sm mt-0.5">{activeFaculty.experience}</p>
+                  </div>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#003B6F]">
+                    Specialization
+                  </p>
+                  <p className="text-xs sm:text-sm mt-0.5">{activeFaculty.specialization}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#003B6F]">
+                    Courses Taught
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {activeFaculty.coursesTaught.map((c) => (
+                      <Badge key={c} variant="outline" className="text-[11px]">
+                        {c}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-xs">
+                  <span>
+                    {activeFaculty.email && (
+                      <a
+                        href={`mailto:${activeFaculty.email}`}
+                        className="font-semibold text-[#003B6F] hover:underline"
+                      >
+                        {activeFaculty.email}
+                      </a>
+                    )}
+                    {activeFaculty.officePhone && ` · ${activeFaculty.officePhone}`}
+                  </span>
+                  {activeFaculty.profileUrl && (
+                    <a
+                      href={activeFaculty.profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-[#003B6F] hover:text-[#C68B19]"
+                    >
+                      RU Official Profile <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
             </>

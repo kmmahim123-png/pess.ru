@@ -5,6 +5,11 @@ export interface PublicFacultyMember {
   qualification: string;
   specialization: string;
   coursesTaught: string[];
+  photoUrl?: string;
+  email?: string;
+  officePhone?: string;
+  experience?: string;
+  profileUrl?: string;
   isChairman?: boolean;
   group: "DEPARTMENTAL" | "PART_TIME" | "INSTRUCTOR";
 }
@@ -147,19 +152,25 @@ export const GLOBAL_CAREERS = [
 export const PUBLIC_FACULTY: PublicFacultyMember[] = [
   {
     code: "MR",
-    name: "Dr. Md. Matiar Rahman",
-    designation: "Chairman & Departmental Teacher",
-    qualification: "Ph.D., M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
-    specialization: "Sports Nutrition, Academic Leadership & Sports Science Curriculum",
+    name: "Dr. M. Matiar Rahman",
+    designation: "Professor & Chairman (On Deputation)",
+    qualification: "M.Sc. (Raj), Ph.D. (Japan)",
+    specialization: "Sports Nutrition, Biochemistry, Academic Leadership & Curriculum",
     coursesTaught: ["3101: Sports Nutrition"],
+    photoUrl: "/images/faculty/mr.jpg",
+    email: "matiar@ru.ac.bd",
+    officePhone: "+88 02588864329",
+    experience:
+      "Professor, Dept. of Biochemistry & Molecular Biology, RU (On Deputation as Chairman, Dept. of PESS, RU; Joining date: 2007-12-12).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/00571",
     isChairman: true,
     group: "DEPARTMENTAL",
   },
   {
     code: "RI",
     name: "Mr. Md. Raihan Islam",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "B.Sc. (Hons.) & M.Sc. in Physics, University of Rajshahi",
     specialization: "Sports Biomechanics, Physics of Movement, Kinesiology & Sports Technology",
     coursesTaught: [
       "1202: Fundamentals of Physics",
@@ -168,13 +179,19 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "501: Advanced Sports Biomechanics",
       "507: Sports Technology",
     ],
+    photoUrl: "/images/faculty/ri.jpg",
+    email: "raihan@ru.ac.bd",
+    officePhone: "01714532391",
+    experience:
+      "Lecturer, Dept. of Physical Education & Sports Science, University of Rajshahi (Joining date: 2025-09-14; Office: S.N. Bose Academic Building, RU).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07681",
     group: "DEPARTMENTAL",
   },
   {
     code: "RKR",
     name: "Mrs. Rajoana Karim Rimi",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "B.Sc. & M.Sc. in Biochemistry and Molecular Biology, University of Rajshahi",
     specialization: "Human Anatomy, Sports Nutrition, Exercise Physiology & Anti-Doping",
     coursesTaught: [
       "1203: Human Anatomy & Physiology",
@@ -184,13 +201,18 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "3105: Drug in Sports",
       "502: Advanced Exercise Physiology",
     ],
+    photoUrl: "/images/faculty/rkr.jpg",
+    email: "rajoanarimi@ru.ac.bd",
+    experience:
+      "Lecturer, Dept. of Physical Education & Sports Science, University of Rajshahi (Joining date: 2025-09-14).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07682",
     group: "DEPARTMENTAL",
   },
   {
     code: "HBH",
     name: "Mr. Haydar Bin Habib",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "B.Sc. (Hons.) & M.Sc., University of Rajshahi",
     specialization: "Athletic Care & Rehabilitation, Kinesiology, Test & Measurement, Health Education",
     coursesTaught: [
       "1201: Health Education",
@@ -200,26 +222,36 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "504: Athletic Care & Rehabilitation",
       "509: SBK Practical",
     ],
+    photoUrl: "/images/faculty/hbh.jpg",
+    email: "haydarhabib@ru.ac.bd",
+    experience:
+      "Lecturer, Dept. of Physical Education & Sports Science, University of Rajshahi (Joining date: 2025-09-14).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07683",
     group: "DEPARTMENTAL",
   },
   {
     code: "FRO",
     name: "Mrs. Farzana Rahman Omi",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "M.Phil. (Ongoing, IBSc, RU), M.Sc. (Raj)",
     specialization: "Methods of Sports Training, Basic Nutrition & Sports Psychology",
     coursesTaught: [
       "1204: Basic Nutrition",
       "2103: Sports Psychology",
       "4103: Methods of Training",
     ],
+    photoUrl: "/images/faculty/fro.jpg",
+    email: "farzanaomi@ru.ac.bd",
+    experience:
+      "Lecturer, Dept. of PESS, RU (Joining date: 2025-10-05); House Tutor, Mannujan Hall (2025-10-05 to 2026-10-04).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07684",
     group: "DEPARTMENTAL",
   },
   {
     code: "MAR",
     name: "Mrs. Mahpara Akther Rifat",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "B.Sc. & M.Sc. in Physical Education & Sports Science, University of Rajshahi",
     specialization: "Sports Psychology, Science of Sports Training, Statistics & Officiating",
     coursesTaught: [
       "1205: Sports Sociology",
@@ -229,13 +261,19 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "503: Advanced Sports Psychology",
       "506: Sports Journalism",
     ],
+    photoUrl: "/images/faculty/mar.jpg",
+    email: "mahpararifat@ru.ac.bd",
+    officePhone: "+88 02588864329",
+    experience:
+      "Lecturer, Dept. of PESS, RU (Joining date: 2025-09-14; Satyendranath Basu Academic Building); House Tutor, July-36 Hall (2026-01-06 to 2027-01-05).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07685",
     group: "DEPARTMENTAL",
   },
   {
     code: "JH",
-    name: "Mr. G M Jakir Hossain",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    name: "Mr. G. M. Jakir Hossain",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "M.Phil. (Ongoing, IBSc, RU), M.Sc. (Raj), B.Sc. (Raj)",
     specialization: "Exercise Physiology, Exercise Immunology, Therapeutic Exercise & Evaluation",
     coursesTaught: [
       "1201: Health Education",
@@ -245,13 +283,19 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "4101: Test & Measurement",
       "505: Exercise Immunology",
     ],
+    photoUrl: "/images/faculty/jh.jpg",
+    email: "jakirhossainpess@ru.ac.bd",
+    officePhone: "+88 02588864329",
+    experience:
+      "Lecturer, Dept. of PESS, University of Rajshahi (Joining date: 2025-09-14; Office: Satyendranath Basu Academic Building, RU).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07686",
     group: "DEPARTMENTAL",
   },
   {
     code: "MAA",
     name: "Mr. Md. Al Azim",
-    designation: "Departmental Teacher",
-    qualification: "M.Sc., B.Sc. (Hons) in Physical Education & Sports Science",
+    designation: "Lecturer, Dept. of PESS",
+    qualification: "B.Sc. (Raj), M.Sc. (Raj), M.Phil. (Ongoing, Raj)",
     specialization: "Science of Sports Training, Professional Preparation, Conditioning & Sports Journalism",
     coursesTaught: [
       "1205: Sports Sociology",
@@ -260,9 +304,69 @@ export const PUBLIC_FACULTY: PublicFacultyMember[] = [
       "4106: Conditioning & Fitness Practical",
       "506: Sports Journalism",
     ],
+    photoUrl: "/images/faculty/maa.jpg",
+    email: "alazimpess@ru.ac.bd",
+    experience:
+      "Lecturer, Dept. of PESS, University of Rajshahi; House Tutor, Nawab Abdul Latif Hall (2026-08-25 to 2027-02-01).",
+    profileUrl: "https://profile.ru.ac.bd/public/profile/07687",
     group: "DEPARTMENTAL",
   },
 ];
+
+export const PESS_ADMISSION_GUIDE = {
+  steps: [
+    {
+      step: "Step 01",
+      title: "RU Admission Exam — Unit A & Unit C",
+      bnTitle: "রাবি ভর্তি পরীক্ষা (A ও C ইউনিট)",
+      detail:
+        "Both Science (Unit C) and Humanities/Non-Science (Unit A) applicants can apply. On the MCQ Answer Sheet (OMR), you MUST fill the bubble for 'শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান (Physical Education & Sports Science)'.",
+    },
+    {
+      step: "Step 02",
+      title: "Pass the Written MCQ Exam",
+      bnTitle: "MCQ পরীক্ষায় উত্তীর্ণ হওয়া",
+      detail:
+        "Only candidates who pass the RU Unit A or Unit C MCQ admission test AND filled the PESS option bubble become eligible for the mandatory Practical Exam.",
+    },
+    {
+      step: "Step 03",
+      title: "Mandatory 4-Event Practical Exam",
+      bnTitle: "বাধ্যতামূলক ৪টি ব্যবহারিক পরীক্ষা",
+      detail:
+        "All shortlisted Science & Non-Science candidates must participate in 4 field events at the RU Central Stadium / Gymnasium. Individual timing & best single attempt (out of 3) are scored.",
+    },
+  ],
+  practicalEvents: [
+    {
+      num: "01",
+      name: "100m Sprint (১০০ মিটার স্প্রিন্ট)",
+      scoring: "Individual stopwatch timing is counted — finishing 1st/2nd in a heat does not matter, your exact time does.",
+    },
+    {
+      num: "02",
+      name: "200m / 400m Sprint (২০০/৪০০ মিটার স্প্রিন্ট)",
+      scoring: "Individual timing is recorded. Stay strictly inside your assigned lane; stepping out results in disqualification.",
+    },
+    {
+      num: "03",
+      name: "Long Jump (লং জাম্প)",
+      scoring: "Up to 3 attempts are given. Only your single BEST jump distance is counted (not the average).",
+    },
+    {
+      num: "04",
+      name: "Shot Put (শট পুট)",
+      scoring: "Just like Long Jump, your single BEST valid throw distance is counted for scoring.",
+    },
+  ],
+  instructions: [
+    "Wear comfortable T-shirt & trousers (avoid formal shirts/pants); wear lightweight keds or running spikes.",
+    "Do proper warm-up before your event — even a minor muscle pull can ruin your attempt.",
+    "Eat heavy meals at least 4 hours before the practical test; carry a water bottle.",
+    "Wait strictly for the whistle/starting signal and stay inside your track lane during sprints.",
+    "Listen carefully to faculty instructions before each event and bring all required admission papers.",
+  ],
+};
 
 export const PART_TIME_AND_INSTRUCTORS = {
   partTime: [

@@ -419,7 +419,8 @@ export const ModelName = {
   MaterialBlob: 'MaterialBlob',
   ResearchSurvey: 'ResearchSurvey',
   ResearchResponse: 'ResearchResponse',
-  SystemHeartbeat: 'SystemHeartbeat'
+  SystemHeartbeat: 'SystemHeartbeat',
+  DepartmentNotice: 'DepartmentNotice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "otpVerification" | "pushSubscription" | "batch" | "room" | "course" | "routineSlot" | "scheduleChange" | "studyMaterial" | "student" | "attendanceSession" | "attendanceRecord" | "assessment" | "assessmentMark" | "facultyDuty" | "thesisStudent" | "message" | "notificationLog" | "roomIssue" | "materialBlob" | "researchSurvey" | "researchResponse" | "systemHeartbeat"
+    modelProps: "user" | "otpVerification" | "pushSubscription" | "batch" | "room" | "course" | "routineSlot" | "scheduleChange" | "studyMaterial" | "student" | "attendanceSession" | "attendanceRecord" | "assessment" | "assessmentMark" | "facultyDuty" | "thesisStudent" | "message" | "notificationLog" | "roomIssue" | "materialBlob" | "researchSurvey" | "researchResponse" | "systemHeartbeat" | "departmentNotice"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2141,6 +2142,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DepartmentNotice: {
+      payload: Prisma.$DepartmentNoticePayload<ExtArgs>
+      fields: Prisma.DepartmentNoticeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepartmentNoticeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepartmentNoticeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        findFirst: {
+          args: Prisma.DepartmentNoticeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepartmentNoticeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        findMany: {
+          args: Prisma.DepartmentNoticeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>[]
+        }
+        create: {
+          args: Prisma.DepartmentNoticeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        createMany: {
+          args: Prisma.DepartmentNoticeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepartmentNoticeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>[]
+        }
+        delete: {
+          args: Prisma.DepartmentNoticeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        update: {
+          args: Prisma.DepartmentNoticeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        deleteMany: {
+          args: Prisma.DepartmentNoticeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepartmentNoticeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepartmentNoticeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>[]
+        }
+        upsert: {
+          args: Prisma.DepartmentNoticeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNoticePayload>
+        }
+        aggregate: {
+          args: Prisma.DepartmentNoticeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepartmentNotice>
+        }
+        groupBy: {
+          args: Prisma.DepartmentNoticeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentNoticeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepartmentNoticeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentNoticeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2517,6 +2592,22 @@ export const SystemHeartbeatScalarFieldEnum = {
 } as const
 
 export type SystemHeartbeatScalarFieldEnum = (typeof SystemHeartbeatScalarFieldEnum)[keyof typeof SystemHeartbeatScalarFieldEnum]
+
+
+export const DepartmentNoticeScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  title: 'title',
+  body: 'body',
+  category: 'category',
+  targetBatch: 'targetBatch',
+  isPinned: 'isPinned',
+  isPublic: 'isPublic',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentNoticeScalarFieldEnum = (typeof DepartmentNoticeScalarFieldEnum)[keyof typeof DepartmentNoticeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2913,6 +3004,7 @@ export type GlobalOmitConfig = {
   researchSurvey?: Prisma.ResearchSurveyOmit
   researchResponse?: Prisma.ResearchResponseOmit
   systemHeartbeat?: Prisma.SystemHeartbeatOmit
+  departmentNotice?: Prisma.DepartmentNoticeOmit
 }
 
 /* Types for Logging */

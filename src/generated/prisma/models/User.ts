@@ -295,6 +295,7 @@ export type UserWhereInput = {
   reportedIssues?: Prisma.RoomIssueListRelationFilter
   createdSurveys?: Prisma.ResearchSurveyListRelationFilter
   surveyResponses?: Prisma.ResearchResponseListRelationFilter
+  publishedNotices?: Prisma.DepartmentNoticeListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -326,6 +327,7 @@ export type UserOrderByWithRelationInput = {
   reportedIssues?: Prisma.RoomIssueOrderByRelationAggregateInput
   createdSurveys?: Prisma.ResearchSurveyOrderByRelationAggregateInput
   surveyResponses?: Prisma.ResearchResponseOrderByRelationAggregateInput
+  publishedNotices?: Prisma.DepartmentNoticeOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -360,6 +362,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reportedIssues?: Prisma.RoomIssueListRelationFilter
   createdSurveys?: Prisma.ResearchSurveyListRelationFilter
   surveyResponses?: Prisma.ResearchResponseListRelationFilter
+  publishedNotices?: Prisma.DepartmentNoticeListRelationFilter
 }, "id" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -430,6 +433,7 @@ export type UserCreateInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -460,6 +464,7 @@ export type UserUncheckedCreateInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUpdateInput = {
@@ -490,6 +495,7 @@ export type UserUpdateInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -520,6 +526,7 @@ export type UserUncheckedUpdateInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -906,6 +913,20 @@ export type UserUpdateOneRequiredWithoutSurveyResponsesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSurveyResponsesInput, Prisma.UserUpdateWithoutSurveyResponsesInput>, Prisma.UserUncheckedUpdateWithoutSurveyResponsesInput>
 }
 
+export type UserCreateNestedOneWithoutPublishedNoticesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPublishedNoticesInput, Prisma.UserUncheckedCreateWithoutPublishedNoticesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPublishedNoticesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPublishedNoticesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPublishedNoticesInput, Prisma.UserUncheckedCreateWithoutPublishedNoticesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPublishedNoticesInput
+  upsert?: Prisma.UserUpsertWithoutPublishedNoticesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPublishedNoticesInput, Prisma.UserUpdateWithoutPublishedNoticesInput>, Prisma.UserUncheckedUpdateWithoutPublishedNoticesInput>
+}
+
 export type UserCreateWithoutPushSubscriptionsInput = {
   id?: string
   phone: string
@@ -933,6 +954,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -962,6 +984,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -1007,6 +1030,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -1036,6 +1060,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutBatchInput = {
@@ -1065,6 +1090,7 @@ export type UserCreateWithoutBatchInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutBatchInput = {
@@ -1094,6 +1120,7 @@ export type UserUncheckedCreateWithoutBatchInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutBatchInput = {
@@ -1168,6 +1195,7 @@ export type UserCreateWithoutCoursesInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutCoursesInput = {
@@ -1197,6 +1225,7 @@ export type UserUncheckedCreateWithoutCoursesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutCoursesInput = {
@@ -1242,6 +1271,7 @@ export type UserUpdateWithoutCoursesInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCoursesInput = {
@@ -1271,6 +1301,7 @@ export type UserUncheckedUpdateWithoutCoursesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutRoutineSlotsInput = {
@@ -1300,6 +1331,7 @@ export type UserCreateWithoutRoutineSlotsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutRoutineSlotsInput = {
@@ -1329,6 +1361,7 @@ export type UserUncheckedCreateWithoutRoutineSlotsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutRoutineSlotsInput = {
@@ -1374,6 +1407,7 @@ export type UserUpdateWithoutRoutineSlotsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoutineSlotsInput = {
@@ -1403,6 +1437,7 @@ export type UserUncheckedUpdateWithoutRoutineSlotsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutScheduleChangesInput = {
@@ -1432,6 +1467,7 @@ export type UserCreateWithoutScheduleChangesInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutScheduleChangesInput = {
@@ -1461,6 +1497,7 @@ export type UserUncheckedCreateWithoutScheduleChangesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutScheduleChangesInput = {
@@ -1506,6 +1543,7 @@ export type UserUpdateWithoutScheduleChangesInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutScheduleChangesInput = {
@@ -1535,6 +1573,7 @@ export type UserUncheckedUpdateWithoutScheduleChangesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutStudyMaterialsInput = {
@@ -1564,6 +1603,7 @@ export type UserCreateWithoutStudyMaterialsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutStudyMaterialsInput = {
@@ -1593,6 +1633,7 @@ export type UserUncheckedCreateWithoutStudyMaterialsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutStudyMaterialsInput = {
@@ -1638,6 +1679,7 @@ export type UserUpdateWithoutStudyMaterialsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudyMaterialsInput = {
@@ -1667,6 +1709,7 @@ export type UserUncheckedUpdateWithoutStudyMaterialsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutAttendanceSessionsInput = {
@@ -1696,6 +1739,7 @@ export type UserCreateWithoutAttendanceSessionsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutAttendanceSessionsInput = {
@@ -1725,6 +1769,7 @@ export type UserUncheckedCreateWithoutAttendanceSessionsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutAttendanceSessionsInput = {
@@ -1770,6 +1815,7 @@ export type UserUpdateWithoutAttendanceSessionsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendanceSessionsInput = {
@@ -1799,6 +1845,7 @@ export type UserUncheckedUpdateWithoutAttendanceSessionsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutDutiesInput = {
@@ -1828,6 +1875,7 @@ export type UserCreateWithoutDutiesInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutDutiesInput = {
@@ -1857,6 +1905,7 @@ export type UserUncheckedCreateWithoutDutiesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutDutiesInput = {
@@ -1902,6 +1951,7 @@ export type UserUpdateWithoutDutiesInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDutiesInput = {
@@ -1931,6 +1981,7 @@ export type UserUncheckedUpdateWithoutDutiesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutThesisStudentsInput = {
@@ -1960,6 +2011,7 @@ export type UserCreateWithoutThesisStudentsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutThesisStudentsInput = {
@@ -1989,6 +2041,7 @@ export type UserUncheckedCreateWithoutThesisStudentsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutThesisStudentsInput = {
@@ -2034,6 +2087,7 @@ export type UserUpdateWithoutThesisStudentsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThesisStudentsInput = {
@@ -2063,6 +2117,7 @@ export type UserUncheckedUpdateWithoutThesisStudentsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -2092,6 +2147,7 @@ export type UserCreateWithoutSentMessagesInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -2121,6 +2177,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -2155,6 +2212,7 @@ export type UserCreateWithoutReceivedMessagesInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutReceivedMessagesInput = {
@@ -2184,6 +2242,7 @@ export type UserUncheckedCreateWithoutReceivedMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutReceivedMessagesInput = {
@@ -2229,6 +2288,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -2258,6 +2318,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUpsertWithoutReceivedMessagesInput = {
@@ -2298,6 +2359,7 @@ export type UserUpdateWithoutReceivedMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
@@ -2327,6 +2389,7 @@ export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2356,6 +2419,7 @@ export type UserCreateWithoutNotificationsInput = {
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2385,6 +2449,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2430,6 +2495,7 @@ export type UserUpdateWithoutNotificationsInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2459,6 +2525,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutReportedIssuesInput = {
@@ -2488,6 +2555,7 @@ export type UserCreateWithoutReportedIssuesInput = {
   notifications?: Prisma.NotificationLogCreateNestedManyWithoutUserInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutReportedIssuesInput = {
@@ -2517,6 +2585,7 @@ export type UserUncheckedCreateWithoutReportedIssuesInput = {
   notifications?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutUserInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutReportedIssuesInput = {
@@ -2562,6 +2631,7 @@ export type UserUpdateWithoutReportedIssuesInput = {
   notifications?: Prisma.NotificationLogUpdateManyWithoutUserNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedIssuesInput = {
@@ -2591,6 +2661,7 @@ export type UserUncheckedUpdateWithoutReportedIssuesInput = {
   notifications?: Prisma.NotificationLogUncheckedUpdateManyWithoutUserNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutCreatedSurveysInput = {
@@ -2620,6 +2691,7 @@ export type UserCreateWithoutCreatedSurveysInput = {
   notifications?: Prisma.NotificationLogCreateNestedManyWithoutUserInput
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutCreatedSurveysInput = {
@@ -2649,6 +2721,7 @@ export type UserUncheckedCreateWithoutCreatedSurveysInput = {
   notifications?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutUserInput
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutCreatedSurveysInput = {
@@ -2694,6 +2767,7 @@ export type UserUpdateWithoutCreatedSurveysInput = {
   notifications?: Prisma.NotificationLogUpdateManyWithoutUserNestedInput
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedSurveysInput = {
@@ -2723,6 +2797,7 @@ export type UserUncheckedUpdateWithoutCreatedSurveysInput = {
   notifications?: Prisma.NotificationLogUncheckedUpdateManyWithoutUserNestedInput
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserCreateWithoutSurveyResponsesInput = {
@@ -2752,6 +2827,7 @@ export type UserCreateWithoutSurveyResponsesInput = {
   notifications?: Prisma.NotificationLogCreateNestedManyWithoutUserInput
   reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
+  publishedNotices?: Prisma.DepartmentNoticeCreateNestedManyWithoutAuthorInput
 }
 
 export type UserUncheckedCreateWithoutSurveyResponsesInput = {
@@ -2781,6 +2857,7 @@ export type UserUncheckedCreateWithoutSurveyResponsesInput = {
   notifications?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutUserInput
   reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedCreateNestedManyWithoutAuthorInput
 }
 
 export type UserCreateOrConnectWithoutSurveyResponsesInput = {
@@ -2826,6 +2903,7 @@ export type UserUpdateWithoutSurveyResponsesInput = {
   notifications?: Prisma.NotificationLogUpdateManyWithoutUserNestedInput
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSurveyResponsesInput = {
@@ -2855,6 +2933,143 @@ export type UserUncheckedUpdateWithoutSurveyResponsesInput = {
   notifications?: Prisma.NotificationLogUncheckedUpdateManyWithoutUserNestedInput
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
+}
+
+export type UserCreateWithoutPublishedNoticesInput = {
+  id?: string
+  phone: string
+  passwordHash: string
+  name: string
+  role?: $Enums.Role
+  designation?: string | null
+  department?: string
+  rollNumber?: string | null
+  isVerified?: boolean
+  reminderMinutes?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  batch?: Prisma.BatchCreateNestedOneWithoutUsersInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  courses?: Prisma.CourseCreateNestedManyWithoutTeacherInput
+  routineSlots?: Prisma.RoutineSlotCreateNestedManyWithoutTeacherInput
+  scheduleChanges?: Prisma.ScheduleChangeCreateNestedManyWithoutTeacherInput
+  studyMaterials?: Prisma.StudyMaterialCreateNestedManyWithoutTeacherInput
+  attendanceSessions?: Prisma.AttendanceSessionCreateNestedManyWithoutTeacherInput
+  duties?: Prisma.FacultyDutyCreateNestedManyWithoutTeacherInput
+  thesisStudents?: Prisma.ThesisStudentCreateNestedManyWithoutTeacherInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  receivedMessages?: Prisma.MessageCreateNestedManyWithoutReceiverInput
+  notifications?: Prisma.NotificationLogCreateNestedManyWithoutUserInput
+  reportedIssues?: Prisma.RoomIssueCreateNestedManyWithoutReportedByInput
+  createdSurveys?: Prisma.ResearchSurveyCreateNestedManyWithoutCreatorInput
+  surveyResponses?: Prisma.ResearchResponseCreateNestedManyWithoutRespondentInput
+}
+
+export type UserUncheckedCreateWithoutPublishedNoticesInput = {
+  id?: string
+  phone: string
+  passwordHash: string
+  name: string
+  role?: $Enums.Role
+  designation?: string | null
+  department?: string
+  batchId?: string | null
+  rollNumber?: string | null
+  isVerified?: boolean
+  reminderMinutes?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTeacherInput
+  routineSlots?: Prisma.RoutineSlotUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleChanges?: Prisma.ScheduleChangeUncheckedCreateNestedManyWithoutTeacherInput
+  studyMaterials?: Prisma.StudyMaterialUncheckedCreateNestedManyWithoutTeacherInput
+  attendanceSessions?: Prisma.AttendanceSessionUncheckedCreateNestedManyWithoutTeacherInput
+  duties?: Prisma.FacultyDutyUncheckedCreateNestedManyWithoutTeacherInput
+  thesisStudents?: Prisma.ThesisStudentUncheckedCreateNestedManyWithoutTeacherInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  receivedMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutReceiverInput
+  notifications?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutUserInput
+  reportedIssues?: Prisma.RoomIssueUncheckedCreateNestedManyWithoutReportedByInput
+  createdSurveys?: Prisma.ResearchSurveyUncheckedCreateNestedManyWithoutCreatorInput
+  surveyResponses?: Prisma.ResearchResponseUncheckedCreateNestedManyWithoutRespondentInput
+}
+
+export type UserCreateOrConnectWithoutPublishedNoticesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPublishedNoticesInput, Prisma.UserUncheckedCreateWithoutPublishedNoticesInput>
+}
+
+export type UserUpsertWithoutPublishedNoticesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPublishedNoticesInput, Prisma.UserUncheckedUpdateWithoutPublishedNoticesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPublishedNoticesInput, Prisma.UserUncheckedCreateWithoutPublishedNoticesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPublishedNoticesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPublishedNoticesInput, Prisma.UserUncheckedUpdateWithoutPublishedNoticesInput>
+}
+
+export type UserUpdateWithoutPublishedNoticesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  batch?: Prisma.BatchUpdateOneWithoutUsersNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutTeacherNestedInput
+  routineSlots?: Prisma.RoutineSlotUpdateManyWithoutTeacherNestedInput
+  scheduleChanges?: Prisma.ScheduleChangeUpdateManyWithoutTeacherNestedInput
+  studyMaterials?: Prisma.StudyMaterialUpdateManyWithoutTeacherNestedInput
+  attendanceSessions?: Prisma.AttendanceSessionUpdateManyWithoutTeacherNestedInput
+  duties?: Prisma.FacultyDutyUpdateManyWithoutTeacherNestedInput
+  thesisStudents?: Prisma.ThesisStudentUpdateManyWithoutTeacherNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  receivedMessages?: Prisma.MessageUpdateManyWithoutReceiverNestedInput
+  notifications?: Prisma.NotificationLogUpdateManyWithoutUserNestedInput
+  reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
+  createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
+  surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPublishedNoticesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rollNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reminderMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutTeacherNestedInput
+  routineSlots?: Prisma.RoutineSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleChanges?: Prisma.ScheduleChangeUncheckedUpdateManyWithoutTeacherNestedInput
+  studyMaterials?: Prisma.StudyMaterialUncheckedUpdateManyWithoutTeacherNestedInput
+  attendanceSessions?: Prisma.AttendanceSessionUncheckedUpdateManyWithoutTeacherNestedInput
+  duties?: Prisma.FacultyDutyUncheckedUpdateManyWithoutTeacherNestedInput
+  thesisStudents?: Prisma.ThesisStudentUncheckedUpdateManyWithoutTeacherNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  receivedMessages?: Prisma.MessageUncheckedUpdateManyWithoutReceiverNestedInput
+  notifications?: Prisma.NotificationLogUncheckedUpdateManyWithoutUserNestedInput
+  reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
+  createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
+  surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
 }
 
 export type UserCreateManyBatchInput = {
@@ -2899,6 +3114,7 @@ export type UserUpdateWithoutBatchInput = {
   reportedIssues?: Prisma.RoomIssueUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBatchInput = {
@@ -2928,6 +3144,7 @@ export type UserUncheckedUpdateWithoutBatchInput = {
   reportedIssues?: Prisma.RoomIssueUncheckedUpdateManyWithoutReportedByNestedInput
   createdSurveys?: Prisma.ResearchSurveyUncheckedUpdateManyWithoutCreatorNestedInput
   surveyResponses?: Prisma.ResearchResponseUncheckedUpdateManyWithoutRespondentNestedInput
+  publishedNotices?: Prisma.DepartmentNoticeUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutBatchInput = {
@@ -2965,6 +3182,7 @@ export type UserCountOutputType = {
   reportedIssues: number
   createdSurveys: number
   surveyResponses: number
+  publishedNotices: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2982,6 +3200,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reportedIssues?: boolean | UserCountOutputTypeCountReportedIssuesArgs
   createdSurveys?: boolean | UserCountOutputTypeCountCreatedSurveysArgs
   surveyResponses?: boolean | UserCountOutputTypeCountSurveyResponsesArgs
+  publishedNotices?: boolean | UserCountOutputTypeCountPublishedNoticesArgs
 }
 
 /**
@@ -3092,6 +3311,13 @@ export type UserCountOutputTypeCountSurveyResponsesArgs<ExtArgs extends runtime.
   where?: Prisma.ResearchResponseWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPublishedNoticesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepartmentNoticeWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3122,6 +3348,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reportedIssues?: boolean | Prisma.User$reportedIssuesArgs<ExtArgs>
   createdSurveys?: boolean | Prisma.User$createdSurveysArgs<ExtArgs>
   surveyResponses?: boolean | Prisma.User$surveyResponsesArgs<ExtArgs>
+  publishedNotices?: boolean | Prisma.User$publishedNoticesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3192,6 +3419,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reportedIssues?: boolean | Prisma.User$reportedIssuesArgs<ExtArgs>
   createdSurveys?: boolean | Prisma.User$createdSurveysArgs<ExtArgs>
   surveyResponses?: boolean | Prisma.User$surveyResponsesArgs<ExtArgs>
+  publishedNotices?: boolean | Prisma.User$publishedNoticesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3219,6 +3447,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reportedIssues: Prisma.$RoomIssuePayload<ExtArgs>[]
     createdSurveys: Prisma.$ResearchSurveyPayload<ExtArgs>[]
     surveyResponses: Prisma.$ResearchResponsePayload<ExtArgs>[]
+    publishedNotices: Prisma.$DepartmentNoticePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3643,6 +3872,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reportedIssues<T extends Prisma.User$reportedIssuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportedIssuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomIssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdSurveys<T extends Prisma.User$createdSurveysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdSurveysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResearchSurveyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   surveyResponses<T extends Prisma.User$surveyResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$surveyResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResearchResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  publishedNotices<T extends Prisma.User$publishedNoticesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$publishedNoticesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4438,6 +4668,30 @@ export type User$surveyResponsesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ResearchResponseScalarFieldEnum | Prisma.ResearchResponseScalarFieldEnum[]
+}
+
+/**
+ * User.publishedNotices
+ */
+export type User$publishedNoticesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepartmentNotice
+   */
+  select?: Prisma.DepartmentNoticeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepartmentNotice
+   */
+  omit?: Prisma.DepartmentNoticeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentNoticeInclude<ExtArgs> | null
+  where?: Prisma.DepartmentNoticeWhereInput
+  orderBy?: Prisma.DepartmentNoticeOrderByWithRelationInput | Prisma.DepartmentNoticeOrderByWithRelationInput[]
+  cursor?: Prisma.DepartmentNoticeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepartmentNoticeScalarFieldEnum | Prisma.DepartmentNoticeScalarFieldEnum[]
 }
 
 /**

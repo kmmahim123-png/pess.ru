@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   BookOpen,
   Briefcase,
   CalendarDays,
@@ -11,9 +12,11 @@ import {
   GraduationCap,
   Loader2,
   MapPin,
+  Megaphone,
   MessageSquareText,
   Pencil,
   Phone,
+  Plus,
   Search,
   Trash2,
   UserCheck,
@@ -23,13 +26,21 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PUBLIC_FACULTY, type PublicFacultyMember } from "@/data/pess-public-data";
+import {
   DAY_LABELS,
   formatCourseLabel,
   formatTime12h,
   getNextDateForDayOfWeek,
   RU_DAYS,
 } from "@/lib/utils";
-import { useLanguage } from "@/components/providers/app-providers";
+import { useLanguage, useToast } from "@/components/providers/app-providers";
 import {
   CrContactButtons,
   type CrContact,
@@ -105,6 +116,7 @@ interface TeacherProfile {
 
 export default function FacultyRoutinesHubPage() {
   const { t } = useLanguage();
+  const { toast } = useToast();
 
   const [loading, setLoading] = useState(true);
   const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
@@ -122,6 +134,37 @@ export default function FacultyRoutinesHubPage() {
   const [smsSeed, setSmsSeed] = useState<QuickSmsSeed | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
   const [moveSeed, setMoveSeed] = useState<ScheduleModalSeed | null>(null);
+
+  const [cvModalFaculty, setCvModalFaculty] = useState<PublicFacultyMember | null>(null);
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [noticeTitle, setNoticeTitle] = useState("");
+  const [noticeBody, setNoticeBody] = useState("");
+  const [noticeCategory, setNoticeCategory] = useState<"GENERAL" | "EXAM" | "PRACTICAL" | "CLASS" | "URGENT">("GENERAL");
+  const [noticeTargetBatch, setNoticeTargetBatch] = useState("ALL");
+  const [noticePublic, setNoticePublic] = useState(true);
+  const [publishingNotice, setPublishingNotice] = useState(false);
+  const [notices, setNotices] = useState<
+    Array<{
+      id: string;
+      authorId: string;
+      title: string;
+      body: string;
+      category: string;
+      targetBatch: string;
+      createdAt: string;
+      author?: { name: string };
+    }>
+  >([]);
+
+  const loadNotices = useCallback(async () => {
+    try {
+      const res = await fetch("/api/notices");
+      const data = await res.json();
+      if (data?.ok && Array.isArray(data.notices)) {
+        setNotices(data.notices);
+      }
+    } catch {}
+  }, []);
 
   const workspaceRef = useRef<HTMLDivElement | null>(null);
 
@@ -154,7 +197,8 @@ export default function FacultyRoutinesHubPage() {
 
   useEffect(() => {
     loadTeachers();
-  }, [loadTeachers]);
+    loadNotices();
+  }, [loadTeachers, loadNotices]);
 
   const filteredTeachers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -253,16 +297,88 @@ export default function FacultyRoutinesHubPage() {
           </p>
         </div>
 
-        <div className="relative w-full md:w-72">
-          <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search teacher (e.g. Habib, HBH, RKR)..."
-            className="pl-9 h-9 text-xs"
-          />
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="relative flex-1 md:w-64">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search teacher (e.g. Habib, HBH, RKR)..."
+              className="pl-9 h-9 text-xs"
+            />
+          </div>
+          {(currentUserRole === "TEACHER" || currentUserRole === "ADMIN") && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setNoticeOpen(true)}
+              className="bg-[#0D4785] hover:bg-[#0A3566] text-white h-9 text-xs gap-1.5 shrink-0"
+            >
+              <Megaphone className="h-3.5 w-3.5" />
+              <span>Publish Notice</span>
+            </Button>
+          )}
         </div>
       </div>
+
+      {/* ================= LIVE DEPARTMENT NOTICE BOARD STRIP ================= */}
+      {notices.length > 0 && (
+        <div className="rounded-2xl border border-[#0D4785]/20 bg-[#EBF3FC]/60 dark:bg-secondary/30 p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#0D4785] dark:text-primary flex items-center gap-1.5">
+              <Megaphone className="h-3.5 w-3.5" />
+              Department Notice Board ({notices.length})
+            </h2>
+            {(currentUserRole === "TEACHER" || currentUserRole === "ADMIN") && (
+              <button
+                type="button"
+                onClick={() => setNoticeOpen(true)}
+                className="text-xs font-semibold text-[#0D4785] dark:text-primary hover:underline inline-flex items-center gap-1"
+              >
+                <Plus className="h-3 w-3" /> New Notice
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {notices.slice(0, 6).map((n) => (
+              <div
+                key={n.id}
+                className="rounded-xl bg-card border border-border p-3 text-xs flex flex-col justify-between gap-1.5"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="text-[10px]">
+                      {n.category} · {n.targetBatch}
+                    </Badge>
+                    {(currentUserRole === "ADMIN" || n.authorId === currentUserId) && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const r = await fetch(`/api/notices?id=${n.id}`, { method: "DELETE" });
+                          if (r.ok) {
+                            toast({ title: "Notice deleted", variant: "success" });
+                            loadNotices();
+                          }
+                        }}
+                        className="text-muted-foreground hover:text-destructive"
+                        title="Delete Notice"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <p className="font-bold text-foreground mt-1.5">{n.title}</p>
+                  <p className="text-muted-foreground mt-0.5 line-clamp-2">{n.body}</p>
+                </div>
+                <p className="text-[10px] text-muted-foreground pt-1 border-t">
+                  By {n.author?.name || "Faculty"} ·{" "}
+                  {new Date(n.createdAt).toLocaleDateString("en-BD")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="py-16 flex justify-center">
@@ -306,15 +422,29 @@ export default function FacultyRoutinesHubPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span
-                        className={`inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-extrabold tracking-wide ${
-                          isSelected
-                            ? "bg-white text-[#0D4785]"
-                            : "bg-[#0D4785]/10 text-[#0D4785] dark:bg-primary/20 dark:text-primary"
-                        }`}
-                      >
-                        {tr.shortCode}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {(() => {
+                          const pub = PUBLIC_FACULTY.find(
+                            (p) => p.code.toUpperCase() === tr.shortCode.toUpperCase()
+                          );
+                          return pub?.photoUrl ? (
+                            <img
+                              src={pub.photoUrl}
+                              alt={cleanName}
+                              className="h-7 w-7 rounded-full object-cover border border-white/40 shrink-0"
+                            />
+                          ) : null;
+                        })()}
+                        <span
+                          className={`inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-extrabold tracking-wide ${
+                            isSelected
+                              ? "bg-white text-[#0D4785]"
+                              : "bg-[#0D4785]/10 text-[#0D4785] dark:bg-primary/20 dark:text-primary"
+                          }`}
+                        >
+                          {tr.shortCode}
+                        </span>
+                      </div>
                       {tr.todayCount > 0 ? (
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
@@ -407,9 +537,22 @@ export default function FacultyRoutinesHubPage() {
               {/* Executive Teacher Banner */}
               <div className="rounded-2xl bg-gradient-to-r from-[#0D4785] to-[#0A3566] text-white p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="h-12 w-12 rounded-xl bg-white text-[#0D4785] font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
-                    {selectedTeacher.shortCode}
-                  </div>
+                  {(() => {
+                    const pub = PUBLIC_FACULTY.find(
+                      (p) => p.code.toUpperCase() === selectedTeacher.shortCode.toUpperCase()
+                    );
+                    return pub?.photoUrl ? (
+                      <img
+                        src={pub.photoUrl}
+                        alt={selectedTeacher.name}
+                        className="h-14 w-14 rounded-xl object-cover border-2 border-white/40 shrink-0 shadow-sm"
+                      />
+                    ) : (
+                      <div className="h-14 w-14 rounded-xl bg-white text-[#0D4785] font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                        {selectedTeacher.shortCode}
+                      </div>
+                    );
+                  })()}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg sm:text-xl font-bold leading-tight">
@@ -420,6 +563,21 @@ export default function FacultyRoutinesHubPage() {
                           Chairman
                         </span>
                       )}
+                      {(() => {
+                        const pub = PUBLIC_FACULTY.find(
+                          (p) => p.code.toUpperCase() === selectedTeacher.shortCode.toUpperCase()
+                        );
+                        return pub ? (
+                          <button
+                            type="button"
+                            onClick={() => setCvModalFaculty(pub)}
+                            className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition"
+                          >
+                            <FileText className="h-3 w-3" />
+                            View CV &amp; Bio
+                          </button>
+                        ) : null;
+                      })()}
                     </div>
                     <p className="text-xs text-white/80 mt-0.5">
                       {selectedTeacher.designation || "Faculty Member"} · Dept.
@@ -824,6 +982,219 @@ export default function FacultyRoutinesHubPage() {
         }))}
         onSuccess={loadTeachers}
       />
+
+      {/* FACULTY CV & OFFICIAL PROFILE MODAL */}
+      <Dialog open={!!cvModalFaculty} onOpenChange={(o) => !o && setCvModalFaculty(null)}>
+        <DialogContent className="max-w-xl">
+          {cvModalFaculty && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3.5">
+                  {cvModalFaculty.photoUrl && (
+                    <img
+                      src={cvModalFaculty.photoUrl}
+                      alt={cvModalFaculty.name}
+                      className="h-16 w-16 rounded-full object-cover border-2 border-[#0D4785]/25"
+                    />
+                  )}
+                  <div>
+                    <DialogTitle className="text-lg text-[#0D4785] dark:text-foreground">
+                      {cvModalFaculty.name}
+                    </DialogTitle>
+                    <DialogDescription>
+                      {cvModalFaculty.designation} · Dept. of PESS, RU
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+              <div className="space-y-3 text-xs sm:text-sm text-muted-foreground mt-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D4785] dark:text-primary">
+                    Academic Qualifications
+                  </p>
+                  <p className="text-foreground mt-0.5">{cvModalFaculty.qualification}</p>
+                </div>
+                {cvModalFaculty.experience && (
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D4785] dark:text-primary">
+                      Position &amp; Experience
+                    </p>
+                    <p className="mt-0.5">{cvModalFaculty.experience}</p>
+                  </div>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D4785] dark:text-primary">
+                    Specialization
+                  </p>
+                  <p className="mt-0.5">{cvModalFaculty.specialization}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D4785] dark:text-primary">
+                    Courses Taught
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {cvModalFaculty.coursesTaught.map((c) => (
+                      <Badge key={c} variant="outline" className="text-[11px]">
+                        {c}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-xs">
+                  <span>
+                    {cvModalFaculty.email && (
+                      <a
+                        href={`mailto:${cvModalFaculty.email}`}
+                        className="font-semibold text-[#0D4785] dark:text-primary hover:underline"
+                      >
+                        {cvModalFaculty.email}
+                      </a>
+                    )}
+                    {cvModalFaculty.officePhone && ` · ${cvModalFaculty.officePhone}`}
+                  </span>
+                  {cvModalFaculty.profileUrl && (
+                    <a
+                      href={cvModalFaculty.profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-[#0D4785] dark:text-primary hover:underline"
+                    >
+                      RU Official Profile <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* PUBLISH DEPARTMENT NOTICE MODAL */}
+      <Dialog open={noticeOpen} onOpenChange={setNoticeOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Publish Department Notice</DialogTitle>
+            <DialogDescription>
+              Post an official notice from the Teacher Panel. Public notices also appear on the main PESS website.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setPublishingNotice(true);
+              try {
+                const res = await fetch("/api/notices", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    title: noticeTitle,
+                    body: noticeBody,
+                    category: noticeCategory,
+                    targetBatch: noticeTargetBatch,
+                    isPublic: noticePublic,
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                  toast({
+                    title: "Failed to publish notice",
+                    description: data.error || "Check your input",
+                    variant: "error",
+                  });
+                  return;
+                }
+                toast({
+                  title: "Notice Published!",
+                  description: "Visible on the Notice Board & Public Website.",
+                  variant: "success",
+                });
+                setNoticeTitle("");
+                setNoticeBody("");
+                setNoticeOpen(false);
+                loadNotices();
+              } finally {
+                setPublishingNotice(false);
+              }
+            }}
+            className="space-y-3 mt-1"
+          >
+            <div>
+              <label className="text-xs font-semibold">Notice Title</label>
+              <Input
+                required
+                value={noticeTitle}
+                onChange={(e) => setNoticeTitle(e.target.value)}
+                placeholder="e.g. 3Y1S Practical Exam Schedule Update"
+                className="mt-1 h-9 text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-xs font-semibold">Category</label>
+                <select
+                  value={noticeCategory}
+                  onChange={(e) => setNoticeCategory(e.target.value as typeof noticeCategory)}
+                  className="mt-1 w-full h-9 rounded-md border border-input bg-background px-2.5 text-xs"
+                >
+                  <option value="GENERAL">GENERAL</option>
+                  <option value="CLASS">CLASS</option>
+                  <option value="EXAM">EXAM</option>
+                  <option value="PRACTICAL">PRACTICAL</option>
+                  <option value="URGENT">URGENT</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Target Batch</label>
+                <select
+                  value={noticeTargetBatch}
+                  onChange={(e) => setNoticeTargetBatch(e.target.value)}
+                  className="mt-1 w-full h-9 rounded-md border border-input bg-background px-2.5 text-xs"
+                >
+                  <option value="ALL">All Batches</option>
+                  <option value="1Y2S">1Y2S</option>
+                  <option value="2Y1S">2Y1S</option>
+                  <option value="3Y1S">3Y1S</option>
+                  <option value="4Y1S">4Y1S</option>
+                  <option value="MSc">MSc</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-semibold">Notice Details</label>
+              <textarea
+                required
+                rows={4}
+                value={noticeBody}
+                onChange={(e) => setNoticeBody(e.target.value)}
+                placeholder="Write the full notice details..."
+                className="mt-1 w-full rounded-md border border-input bg-background p-2.5 text-xs"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={noticePublic}
+                onChange={(e) => setNoticePublic(e.target.checked)}
+                className="rounded border-input"
+              />
+              Show on Main Public Website Notice Board
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setNoticeOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={publishingNotice}
+                className="bg-[#0D4785] hover:bg-[#0A3566] text-white"
+              >
+                {publishingNotice ? "Publishing..." : "Publish Notice"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

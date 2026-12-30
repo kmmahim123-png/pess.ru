@@ -85,6 +85,7 @@ model User {
   reportedIssues     RoomIssue[]
   createdSurveys     ResearchSurvey[]    @relation("SurveyCreator")
   surveyResponses    ResearchResponse[]  @relation("SurveyRespondent")
+  publishedNotices   DepartmentNotice[]  @relation("NoticeAuthor")
 
   @@index([role])
   @@index([batchId])
@@ -464,4 +465,21 @@ model SystemHeartbeat {
   pingedAt DateTime @default(now())
   source   String   @default("vercel-cron")
   note     String?
+}
+
+model DepartmentNotice {
+  id          String   @id @default(cuid())
+  authorId    String
+  author      User     @relation("NoticeAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  category    String   @default("GENERAL")
+  targetBatch String   @default("ALL")
+  isPinned    Boolean  @default(false)
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublic, createdAt])
+  @@index([authorId])
 }
