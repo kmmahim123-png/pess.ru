@@ -1068,30 +1068,48 @@ export default function PessRajshahiPublicWebsite() {
                 key={vid.id}
                 type="button"
                 onClick={() => setActiveVideo(vid)}
-                className="text-left group rounded-2xl bg-[#F6F4EE]/70 hover:bg-white border border-[#003B6F]/10 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3"
+                className="text-left group rounded-2xl bg-[#F6F4EE]/70 hover:bg-white border border-[#003B6F]/10 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#003B6F] text-[#F4C327]">
-                      <Play className="h-3 w-3 fill-current" />
-                      Episode {String(vid.id).padStart(2, "0")}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#555D66]">
-                      {Math.round(vid.durationSec)}s
-                    </span>
+                  {vid.youtubeId && (
+                    <div className="relative aspect-video w-full bg-[#001D38] overflow-hidden">
+                      <img
+                        src={`https://i.ytimg.com/vi/${vid.youtubeId}/hqdefault.jpg`}
+                        alt={vid.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                        <span className="h-12 w-12 rounded-full bg-[#F4C327] text-[#002244] flex items-center justify-center shadow-lg">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#003B6F] text-[#F4C327]">
+                        <Play className="h-3 w-3 fill-current" />
+                        Episode {String(vid.id).padStart(2, "0")}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#555D66]">
+                        {Math.round(vid.durationSec)}s
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-semibold text-[#C68B19]">{vid.category}</p>
+                    <h3 className="text-sm sm:text-base font-bold text-[#062A4C] mt-1 leading-snug group-hover:text-[#003B6F]">
+                      {vid.title}
+                    </h3>
+                    <p className="text-xs text-[#555D66] mt-2 line-clamp-2 leading-relaxed">
+                      {vid.script}
+                    </p>
                   </div>
-                  <p className="text-[11px] font-semibold text-[#C68B19]">{vid.category}</p>
-                  <h3 className="text-sm sm:text-base font-bold text-[#062A4C] mt-1 leading-snug group-hover:text-[#003B6F]">
-                    {vid.title}
-                  </h3>
-                  <p className="text-xs text-[#555D66] mt-2 line-clamp-2 leading-relaxed">
-                    {vid.script}
-                  </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#003B6F] pt-2 border-t border-[#003B6F]/10">
-                  {vid.youtubeId || vid.videoUrl ? "Watch Video" : "Watch / Read Script"}{" "}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
+                <div className="px-5 pb-4">
+                  <span className="w-full inline-flex items-center gap-1 text-xs font-bold text-[#003B6F] pt-2.5 border-t border-[#003B6F]/10">
+                    {vid.youtubeId || vid.videoUrl ? "Play Full Video Here" : "Watch / Read Script"}{" "}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
               </button>
             ))}
           </div>
@@ -1217,9 +1235,9 @@ export default function PessRajshahiPublicWebsite() {
                   <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
                     <iframe
                       className="w-full h-full"
-                      src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
+                      src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
                       title={activeVideo.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                       allowFullScreen
                     />
                   </div>
