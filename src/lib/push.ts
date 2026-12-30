@@ -164,3 +164,72 @@ export async function notifyBatchCRs(opts: {
 
   return { crs, results };
 }
+
+/**
+ * Notify all verified STUDENTS of ONE specific batch (strict batch isolation).
+ * Called ONLY after a schedule update is APPROVED_LIVE by both Teacher & CR.
+ */
+export async function notifyBatchStudents(opts: {
+  batchId: string;
+  title: string;
+  body: string;
+  type: string;
+  url?: string;
+  isUrgent?: boolean;
+  scheduleChangeId?: string;
+}) {
+  const students = await prisma.user.findMany({
+    where: {
+      role: "STUDENT",
+      batchId: opts.batchId,
+      isVerified: true,
+    },
+    select: { id: true, name: true },
+  });
+
+  const results = await Promise.all(
+    students.map((st) =>
+      createAndPushNotification({
+        userId: st.id,
+        title: opts.title,
+        body: opts.body,
+        type: opts.type,
+        url: opts.url || "/dashboard/student",
+        isUrgent: opts.isUrgent ?? true,
+        scheduleChangeId: opts.scheduleChangeId,
+      })
+    )
+  );
+
+  return { studentsCount: students.length, results };
+}
+
+/**
+ * Notify ALL teachers (primary + co-teachers, including external/guest teachers)
+ * assigned to a specific course.
+ */
+export async function notifyCourseTeachers(opts: {
+  teacherIds: string[];
+  title: string;
+  body: string;
+  type: string;
+  url?: string;
+  isUrgent?: boolean;
+  scheduleChangeId?: string;
+}) {
+  const uniqueIds = Array.from(new Set(opts.teacherIds.filter(Boolean)));
+  const results = await Promise.all(
+    uniqueIds.map((teacherId) =>
+      createAndPushNotification({
+        userId: teacherId,
+        title: opts.title,
+        body: opts.body,
+        type: opts.type,
+        url: opts.url || "/dashboard",
+        isUrgent: opts.isUrgent ?? true,
+        scheduleChangeId: opts.scheduleChangeId,
+      })
+    )
+  );
+  return { notifiedCount: uniqueIds.length, results };
+}

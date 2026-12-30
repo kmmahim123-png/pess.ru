@@ -37,6 +37,8 @@ export interface AuthenticatedUser {
   role: "ADMIN" | "TEACHER" | "CR" | "STUDENT";
   designation: string | null;
   department: string;
+  isExternal?: boolean;
+  homeDepartment?: string | null;
   batchId: string | null;
   batchName: string | null;
   reminderMinutes: number;
@@ -134,6 +136,8 @@ export function DashboardShell({
     router.refresh();
   }
 
+  const isExternalTeacher = user.role === "TEACHER" && Boolean(user.isExternal);
+
   const navItems =
     user.role === "STUDENT"
       ? [
@@ -168,6 +172,57 @@ export function DashboardShell({
             bn: "থিসিস ডেটা",
             mobileEn: "Research",
             mobileBn: "রিসার্চ",
+          },
+          {
+            href: "/dashboard/settings",
+            icon: Settings,
+            en: "Settings",
+            bn: "সেটিংস",
+            mobileEn: "Settings",
+            mobileBn: "সেটিংস",
+          },
+        ]
+      : isExternalTeacher
+      ? [
+          {
+            href: "/dashboard",
+            icon: Home,
+            en: "Guest Teacher Home",
+            bn: "গেস্ট টিচার হোম",
+            mobileEn: "Today",
+            mobileBn: "আজকে",
+          },
+          {
+            href: "/dashboard/routine",
+            icon: CalendarDays,
+            en: "My Class Routine",
+            bn: "আমার রুটিন",
+            mobileEn: "Routine",
+            mobileBn: "রুটিন",
+          },
+          {
+            href: "/dashboard/attendance",
+            icon: CheckSquare,
+            en: "Attendance",
+            bn: "হাজিরা",
+            mobileEn: "Attend",
+            mobileBn: "হাজিরা",
+          },
+          {
+            href: "/dashboard/materials",
+            icon: BookOpen,
+            en: "Slide Hub",
+            bn: "স্লাইড হাব",
+            mobileEn: "Slides",
+            mobileBn: "স্লাইড",
+          },
+          {
+            href: "/dashboard/messages",
+            icon: MessageSquare,
+            en: "CR Messages",
+            bn: "CR চ্যাট",
+            mobileEn: "Chat",
+            mobileBn: "চ্যাট",
           },
           {
             href: "/dashboard/settings",
@@ -576,6 +631,10 @@ export function DashboardShell({
                 <p className="text-[10px] text-white/75 truncate">
                   {user.role === "CR"
                     ? user.batchName || "Batch CR"
+                    : user.role === "STUDENT"
+                    ? user.batchName || "Student Portal"
+                    : isExternalTeacher
+                    ? `Guest · ${user.homeDepartment || "External Dept"}`
                     : user.designation || user.role}
                 </p>
               </div>

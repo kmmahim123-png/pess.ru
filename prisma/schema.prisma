@@ -34,6 +34,13 @@ enum ScheduleChangeType {
   EXTRA
 }
 
+enum ScheduleApprovalStatus {
+  PENDING_TEACHER
+  PENDING_CR
+  APPROVED_LIVE
+  REJECTED
+}
+
 enum AssessmentType {
   INCOURSE
   TUTORIAL
@@ -63,6 +70,8 @@ model User {
   role            Role     @default(TEACHER)
   designation     String?
   department      String   @default("Physical Education and Sports Science")
+  isExternal      Boolean  @default(false)
+  homeDepartment  String?
   batchId         String?
   batch           Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
   rollNumber      String?
@@ -73,6 +82,7 @@ model User {
 
   pushSubscriptions  PushSubscription[]
   courses            Course[]
+  coTeachingCourses  CourseTeacher[]
   routineSlots       RoutineSlot[]
   scheduleChanges    ScheduleChange[]
   studyMaterials     StudyMaterial[]
@@ -172,10 +182,25 @@ model Course {
   assessments        Assessment[]
   messages           Message[]
   roomIssues         RoomIssue[]
+  coTeachers         CourseTeacher[]
 
   @@index([batchId])
   @@index([teacherId])
   @@index([code])
+}
+
+model CourseTeacher {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  partLabel String?
+  createdAt DateTime @default(now())
+
+  @@unique([courseId, teacherId])
+  @@index([teacherId])
+  @@index([courseId])
 }
 
 model RoutineSlot {
@@ -220,17 +245,24 @@ model ScheduleChange {
   newStartTime       String?
   newEndTime         String?
   reason             String?
-  smsSent            Boolean            @default(false)
-  crAcknowledgedAt   DateTime?
-  acknowledgedByName String?
-  reminderSent       Boolean            @default(false)
-  createdAt          DateTime           @default(now())
+  smsSent               Boolean                @default(false)
+  approvalStatus        ScheduleApprovalStatus @default(APPROVED_LIVE)
+  proposedById          String?
+  proposedByRole        Role?
+  teacherApprovedAt     DateTime?
+  teacherApprovedByName String?
+  crAcknowledgedAt      DateTime?
+  acknowledgedByName    String?
+  rejectedReason        String?
+  reminderSent          Boolean                @default(false)
+  createdAt             DateTime               @default(now())
 
   @@index([targetDate])
   @@index([originalDate])
   @@index([batchId])
   @@index([teacherId])
   @@index([roomId])
+  @@index([approvalStatus])
 }
 
 model StudyMaterial {

@@ -8,11 +8,15 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
+  Clock,
   Download,
   Loader2,
   MapPin,
   MessageSquare,
+  PlusCircle,
+  Search,
   Send,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +30,29 @@ import {
 } from "@/components/ui/card";
 import { formatCourseLabel, formatTime12h } from "@/lib/utils";
 import { useLanguage, useToast } from "@/components/providers/app-providers";
+
+function getTomorrowDateStr(): string {
+  const d = new Date(Date.now() + 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+interface NoticeItem {
+  id: string;
+  type: "CANCEL" | "RESCHEDULE" | "EXTRA";
+  targetDate: string;
+  newStartTime: string | null;
+  newEndTime: string | null;
+  reason: string | null;
+  approvalStatus?: "PENDING_TEACHER" | "PENDING_CR" | "APPROVED_LIVE" | "REJECTED";
+  proposedByRole?: string | null;
+  teacherApprovedByName?: string | null;
+  crAcknowledgedAt: string | null;
+  acknowledgedByName: string | null;
+  rejectedReason?: string | null;
+  course: { id: string; code: string; title: string };
+  teacher: { name: string };
+  room: { roomNumber: string } | null;
+}
 
 export default function DedicatedCrPortalPage() {
   const { t } = useLanguage();
@@ -47,21 +74,7 @@ export default function DedicatedCrPortalPage() {
       reason: string | null;
     }>
   >([]);
-  const [notices, setNotices] = useState<
-    Array<{
-      id: string;
-      type: string;
-      targetDate: string;
-      newStartTime: string | null;
-      newEndTime: string | null;
-      reason: string | null;
-      crAcknowledgedAt: string | null;
-      acknowledgedByName: string | null;
-      course: { id: string; code: string; title: string };
-      teacher: { name: string };
-      room: { roomNumber: string } | null;
-    }>
-  >([]);
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [materials, setMaterials] = useState<
     Array<{
       id: string;
@@ -80,12 +93,11 @@ export default function DedicatedCrPortalPage() {
       code: string;
       title: string;
       syllabusTopics: Array<{ completed: boolean }>;
-      teacher: { name: string };
+      teacher: { name: string; isExternal?: boolean };
+      coTeachers?: Array<{ teacher: { name: string; isExternal?: boolean } }>;
     }>
   >([]);
-  const [rooms, setRooms] = useState<Array<{ id: string; roomNumber: string }>>(
-    []
-  );
+  const [rooms, setRooms] = useState<Array<{ id: string; roomNumber: string }>>([]);
   const [issues, setIssues] = useState<
     Array<{
       id: string;
@@ -95,6 +107,18 @@ export default function DedicatedCrPortalPage() {
       room: { roomNumber: string };
     }>
   >([]);
+
+  // CR Room Proposal Form (sends to Teacher for Approval -> then LIVE to students)
+  const [propCourseId, setPropCourseId] = useState("");
+  const [propType, setPropType] = useState<"EXTRA" | "RESCHEDULE" | "CANCEL">("EXTRA");
+  const [propDate, setPropDate] = useState(getTomorrowDateStr());
+  const [propStart, setPropStart] = useState("10:00");
+  const [propEnd, setPropEnd] = useState("11:00");
+  const [propRoomId, setPropRoomId] = useState("");
+  const [propReason, setPropReason] = useState("");
+  const [freeRooms, setFreeRooms] = useState<Array<{ id: string; roomNumber: string; capacity: number; hasProjector: boolean }>>([]);
+  const [findingRooms, setFindingRooms] = useState(false);
+  const [submittingProposal, setSubmittingProposal] = useState(false);
 
   // Quick Issue Report Form
   const [issueRoomId, setIssueRoomId] = useState("");
@@ -133,12 +157,20 @@ export default function DedicatedCrPortalPage() {
       if (nJson.ok) setNotices(nJson.changes || []);
       if (mJson.ok) setMaterials((mJson.materials || []).slice(0, 8));
       if (cJson.ok) {
-        setCourses(cJson.courses || []);
-        if (cJson.courses?.[0]) setIssueCourseId(cJson.courses[0].id);
+        const list = cJson.courses || [];
+        setCourses(list);
+        if (list[0]) {
+          setIssueCourseId((prev) => prev || list[0].id);
+          setPropCourseId((prev) => prev || list[0].id);
+        }
       }
       if (rJson.ok) {
-        setRooms(rJson.rooms || []);
-        if (rJson.rooms?.[0]) setIssueRoomId(rJson.rooms[0].id);
+        const rList = rJson.rooms || [];
+        setRooms(rList);
+        if (rList[0]) {
+          setIssueRoomId((prev) => prev || rList[0].id);
+          setPropRoomId((prev) => prev || rList[0].id);
+        }
       }
       if (iJson.ok) setIssues((iJson.issues || []).slice(0, 6));
     } finally {
@@ -150,33 +182,135 @@ export default function DedicatedCrPortalPage() {
     loadCrPortal();
   }, [loadCrPortal]);
 
-  async function acknowledgeNotice(id: string) {
+  async function findFreeRoomsForProposal() {
+    if (!propDate || !propStart || !propEnd) return;
+    setFindingRooms(true);
+    try {
+      const res = await fetch(
+        `/api/rooms/free?date=${encodeURIComponent(propDate)}&startTime=${encodeURIComponent(
+          propStart
+        )}&endTime=${encodeURIComponent(propEnd)}`
+      );
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast({
+          title: "Room Check Failed",
+          description: data.error || "Could not check room availability",
+          variant: "error",
+        });
+        return;
+      }
+      const list = data.freeRooms || [];
+      setFreeRooms(list);
+      if (list[0]) {
+        setPropRoomId(list[0].id);
+      }
+      toast({
+        title: `${list.length} Free Room(s) Found`,
+        description:
+          list.length > 0
+            ? `Zero conflict on ${propDate} (${propStart}–${propEnd}).`
+            : "No rooms free at this slot. Try another time.",
+        variant: list.length > 0 ? "success" : "default",
+      });
+    } finally {
+      setFindingRooms(false);
+    }
+  }
+
+  async function handleProposeSchedule(e: React.FormEvent) {
+    e.preventDefault();
+    if (!propCourseId || !propDate) return;
+    if (propType !== "CANCEL" && (!propRoomId || !propStart || !propEnd)) {
+      toast({
+        title: "Missing Details",
+        description: "Pick a free room, start time, and end time.",
+        variant: "error",
+      });
+      return;
+    }
+
+    setSubmittingProposal(true);
     try {
       const res = await fetch("/api/schedule-changes", {
-        method: "PATCH",
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({
+          type: propType,
+          courseId: propCourseId,
+          targetDate: propDate,
+          originalDate: propType === "RESCHEDULE" ? propDate : undefined,
+          newStartTime: propType === "CANCEL" ? undefined : propStart,
+          newEndTime: propType === "CANCEL" ? undefined : propEnd,
+          roomId: propType === "CANCEL" ? undefined : propRoomId,
+          reason: propReason.trim() || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
         toast({
-          title: "Confirmation Failed",
-          description: data.error || "Could not acknowledge notice",
+          title: "Proposal Failed",
+          description: data.error || "Could not send proposal to teacher",
           variant: "error",
         });
         return;
       }
       toast({
-        title: "Confirmed & Teacher Notified!",
-        description:
-          "Course Teacher now sees a green checkmark confirming you informed the batch.",
+        title: "Sent to Teacher(s) for Approval!",
+        description: `Once the Course Teacher approves, it will go LIVE to all students of your batch.`,
         variant: "success",
+      });
+      setPropReason("");
+      loadCrPortal(selectedDate);
+    } catch {
+      toast({
+        title: "Network Error",
+        description: "Unable to send proposal right now.",
+        variant: "error",
+      });
+    } finally {
+      setSubmittingProposal(false);
+    }
+  }
+
+  async function handleNoticeDecision(id: string, action: "APPROVE" | "REJECT") {
+    try {
+      const res = await fetch("/api/schedule-changes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          action,
+          ...(action === "REJECT"
+            ? { rejectedReason: "Batch has a room/time conflict. Please adjust." }
+            : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast({
+          title: "Action Failed",
+          description: data.error || "Could not update notice",
+          variant: "error",
+        });
+        return;
+      }
+      toast({
+        title:
+          action === "APPROVE"
+            ? "Confirmed & Published Live to Batch!"
+            : "Notice Declined",
+        description:
+          action === "APPROVE"
+            ? `Teacher & ${data.notifiedStudentsCount ?? 0} batch student(s) have been notified.`
+            : "Course Teacher has been notified to adjust.",
+        variant: action === "APPROVE" ? "success" : "default",
       });
       loadCrPortal(selectedDate);
     } catch {
       toast({
         title: "Network Error",
-        description: "Unable to confirm notice right now.",
+        description: "Unable to update notice right now.",
         variant: "error",
       });
     }
@@ -224,7 +358,9 @@ export default function DedicatedCrPortalPage() {
     }
   }
 
-  const unacknowledgedCount = notices.filter((n) => !n.crAcknowledgedAt).length;
+  const waitingForCrCount = notices.filter(
+    (n) => n.approvalStatus === "PENDING_CR" || (!n.approvalStatus && !n.crAcknowledgedAt)
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -234,15 +370,14 @@ export default function DedicatedCrPortalPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               {t("Class Representative (CR) Portal", "ক্লাস রিপ্রেজেন্টেটিভ (CR) পোর্টাল")}
             </h1>
-            {unacknowledgedCount > 0 && (
+            {waitingForCrCount > 0 && (
               <Badge variant="warning" className="animate-pulse whitespace-nowrap shrink-0">
-                {unacknowledgedCount} New Notice
+                {waitingForCrCount} Needs CR Approval
               </Badge>
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Live batch routine, 1-click teacher notice confirmation, PDF slides
-            &amp; classroom issue reporting
+            Propose free rooms to teachers, approve teacher notices before going live to students, and manage your batch
           </p>
         </div>
 
@@ -265,86 +400,246 @@ export default function DedicatedCrPortalPage() {
         </div>
       </div>
 
-      {/* 1. TEACHER NOTICES INBOX WITH 1-CLICK "CONFIRMED & INFORMED BATCH" */}
+      {/* 0. CR PROPOSES ROOM / CLASS -> WAITS FOR TEACHER APPROVAL -> LIVE TO STUDENTS */}
+      <Card className="border-emerald-400/60 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <PlusCircle className="h-5 w-5 text-emerald-700" />
+            {t(
+              "Propose Class & Room to Teacher (2-Way Approval)",
+              "স্যার/ম্যামের অনুমোদনের জন্য রুম ও ক্লাস প্রস্তাব করুন"
+            )}
+          </CardTitle>
+          <CardDescription>
+            Arrange tomorrow&apos;s room here and submit. The Course Teacher (including co-teachers &amp; guest faculty) gets an instant alert. Only after their approval does it go LIVE to your batch&apos;s students.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleProposeSchedule} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <select
+                value={propCourseId}
+                onChange={(e) => setPropCourseId(e.target.value)}
+                className="flex h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs"
+                required
+              >
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} — {c.teacher.name}
+                    {c.coTeachers && c.coTeachers.length > 0
+                      ? ` (+${c.coTeachers.length} co)`
+                      : ""}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={propType}
+                onChange={(e) =>
+                  setPropType(e.target.value as "EXTRA" | "RESCHEDULE" | "CANCEL")
+                }
+                className="flex h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs"
+              >
+                <option value="EXTRA">Extra / Arranged Class</option>
+                <option value="RESCHEDULE">Reschedule / Room Change</option>
+                <option value="CANCEL">Request Class Cancel</option>
+              </select>
+
+              <Input
+                type="date"
+                value={propDate}
+                onChange={(e) => setPropDate(e.target.value)}
+                className="h-9 text-xs"
+                required
+              />
+
+              <div className="flex gap-1.5">
+                <Input
+                  type="time"
+                  value={propStart}
+                  onChange={(e) => setPropStart(e.target.value)}
+                  className="h-9 text-xs"
+                  disabled={propType === "CANCEL"}
+                />
+                <Input
+                  type="time"
+                  value={propEnd}
+                  onChange={(e) => setPropEnd(e.target.value)}
+                  className="h-9 text-xs"
+                  disabled={propType === "CANCEL"}
+                />
+              </div>
+            </div>
+
+            {propType !== "CANCEL" && (
+              <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={findFreeRoomsForProposal}
+                  disabled={findingRooms}
+                  className="shrink-0"
+                >
+                  {findingRooms ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-3.5 w-3.5" />
+                  )}
+                  Find Free Rooms
+                </Button>
+                <select
+                  value={propRoomId}
+                  onChange={(e) => setPropRoomId(e.target.value)}
+                  className="flex h-9 flex-1 rounded-lg border border-input bg-background px-2.5 text-xs"
+                  required
+                >
+                  {(freeRooms.length > 0 ? freeRooms : rooms).map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.roomNumber}
+                      {freeRooms.length > 0 ? " (FREE ✓)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <Input
+                placeholder="Note for teacher (e.g. Room 302 confirmed with Dept Office)"
+                value={propReason}
+                onChange={(e) => setPropReason(e.target.value)}
+                className="h-9 text-xs flex-1"
+              />
+              <Button
+                type="submit"
+                size="sm"
+                variant="emerald"
+                disabled={submittingProposal}
+                className="shrink-0"
+              >
+                {submittingProposal ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+                Send to Teacher for Approval
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* 1. TWO-WAY APPROVAL INBOX */}
       <Card className="border-primary/25 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             <BellRing className="h-5 w-5 text-cyan-700" />
             {t(
-              "Teacher Schedule Notices — Confirm & Relay to Batch",
-              "শিক্ষকদের ক্লাস নোটিশ — ব্যাচকে জানিয়ে কনফার্ম করুন"
+              "Schedule Approval Queue & Live Notices",
+              "অনুমোদনের অপেক্ষায় ও লাইভ ক্লাস নোটিশ"
             )}
           </CardTitle>
           <CardDescription>
-            Tap &ldquo;Confirmed &amp; Informed Batch&rdquo; after announcing to
-            your classmates so the teacher receives an instant confirmation receipt.
+            Both Teacher &amp; CR must approve before an update goes LIVE to students in your batch.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {notices.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No teacher notices for your batch yet.
+              No proposals or notices for your batch yet.
             </p>
           ) : (
-            notices.slice(0, 8).map((n) => (
-              <div
-                key={n.id}
-                className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  !n.crAcknowledgedAt
-                    ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30"
-                    : "bg-card"
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={
-                        n.type === "CANCEL"
-                          ? "destructive"
-                          : n.type === "EXTRA"
-                          ? "success"
-                          : "warning"
-                      }
-                    >
-                      {n.type}
-                    </Badge>
-                    <span className="font-extrabold text-sm">
-                      {formatCourseLabel(n.course.code, n.course.title)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      • {n.targetDate.slice(0, 10)}
-                      {n.newStartTime
-                        ? ` (${formatTime12h(n.newStartTime)}–${formatTime12h(
-                            n.newEndTime
-                          )})`
+            notices.slice(0, 12).map((n) => {
+              const status =
+                n.approvalStatus ||
+                (n.crAcknowledgedAt ? "APPROVED_LIVE" : "PENDING_CR");
+              return (
+                <div
+                  key={n.id}
+                  className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    status === "PENDING_CR"
+                      ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30"
+                      : status === "PENDING_TEACHER"
+                      ? "border-blue-300 bg-blue-50/50 dark:bg-blue-950/20"
+                      : status === "REJECTED"
+                      ? "border-red-300 bg-red-50/40 dark:bg-red-950/20"
+                      : "bg-card"
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant={
+                          n.type === "CANCEL"
+                            ? "destructive"
+                            : n.type === "EXTRA"
+                            ? "success"
+                            : "warning"
+                        }
+                      >
+                        {n.type}
+                      </Badge>
+                      <span className="font-extrabold text-sm">
+                        {formatCourseLabel(n.course.code, n.course.title)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        • {n.targetDate.slice(0, 10)}
+                        {n.newStartTime
+                          ? ` (${formatTime12h(n.newStartTime)}–${formatTime12h(
+                              n.newEndTime
+                            )})`
+                          : ""}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Teacher: <strong>{n.teacher.name}</strong>
+                      {n.room ? ` • Room: ${n.room.roomNumber}` : ""}
+                      {n.reason ? ` • "${n.reason}"` : ""}
+                      {status === "REJECTED" && n.rejectedReason
+                        ? ` • Declined: ${n.rejectedReason}`
                         : ""}
-                    </span>
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    By <strong>{n.teacher.name}</strong>
-                    {n.room ? ` • Room: ${n.room.roomNumber}` : ""}
-                    {n.reason ? ` • "${n.reason}"` : ""}
-                  </p>
-                </div>
 
-                {n.crAcknowledgedAt ? (
-                  <Badge variant="success" className="gap-1.5 py-1 px-3 shrink-0">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Confirmed &amp; Informed Batch
-                  </Badge>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="emerald"
-                    className="shrink-0"
-                    onClick={() => acknowledgeNotice(n.id)}
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    Confirmed &amp; Informed Batch
-                  </Button>
-                )}
-              </div>
-            ))
+                  {status === "PENDING_CR" ? (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="emerald"
+                        onClick={() => handleNoticeDecision(n.id, "APPROVE")}
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        Approve &amp; Publish Live
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-destructive border-destructive/40"
+                        onClick={() => handleNoticeDecision(n.id, "REJECT")}
+                      >
+                        <XCircle className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : status === "PENDING_TEACHER" ? (
+                    <Badge variant="secondary" className="gap-1.5 py-1 px-3 shrink-0 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
+                      <Clock className="h-3.5 w-3.5" />
+                      Waiting for Teacher Approval
+                    </Badge>
+                  ) : status === "REJECTED" ? (
+                    <Badge variant="destructive" className="gap-1.5 py-1 px-3 shrink-0">
+                      <XCircle className="h-3.5 w-3.5" />
+                      Declined
+                    </Badge>
+                  ) : (
+                    <Badge variant="success" className="gap-1.5 py-1 px-3 shrink-0">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Live to Students
+                    </Badge>
+                  )}
+                </div>
+              );
+            })
           )}
         </CardContent>
       </Card>
@@ -360,7 +655,7 @@ export default function DedicatedCrPortalPage() {
                   Batch Live Daily Routine ({selectedDate})
                 </CardTitle>
                 <CardDescription>
-                  Highlights cancelled, rescheduled, and extra classes automatically
+                  Only shows updates confirmed by both Teacher &amp; CR
                 </CardDescription>
               </div>
               <Button asChild variant="outline" size="sm">
@@ -433,7 +728,6 @@ export default function DedicatedCrPortalPage() {
             </CardContent>
           </Card>
 
-          {/* Batch Courses Syllabus Progress */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">
@@ -469,7 +763,7 @@ export default function DedicatedCrPortalPage() {
           </Card>
         </div>
 
-        {/* Right 5 Cols: Latest Converted PDFs + Quick Room/Projector Issue Report */}
+        {/* Right 5 Cols: Latest PDFs + Issue Report */}
         <div className="lg:col-span-5 min-w-0 space-y-5">
           <Card>
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
@@ -516,7 +810,6 @@ export default function DedicatedCrPortalPage() {
             </CardContent>
           </Card>
 
-          {/* Quick Classroom / Projector Issue Report */}
           <Card className="border-amber-300/70 dark:border-amber-800/70">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">

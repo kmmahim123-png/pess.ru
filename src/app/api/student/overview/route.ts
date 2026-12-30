@@ -81,6 +81,7 @@ export async function GET() {
     prisma.scheduleChange.findMany({
       where: {
         batchId: user.batchId,
+        approvalStatus: "APPROVED_LIVE",
         targetDate: { gte: todayStart },
       },
       orderBy: { targetDate: "asc" },

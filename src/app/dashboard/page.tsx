@@ -45,6 +45,7 @@ import {
   type QuickSmsSeed,
 } from "@/components/routine/quick-sms-modal";
 import { CrContactButtons } from "@/components/routine/cr-contact-buttons";
+import { PendingApprovalsBanner } from "@/components/schedule/pending-approvals-banner";
 
 interface LatestMaterialRef {
   id: string;
@@ -464,6 +465,7 @@ export default function ExecutiveAcademicDashboardPage() {
 
   return (
     <div className="space-y-6 min-w-0">
+      <PendingApprovalsBanner />
       {/* ===================================================================== */}
       {/* FLOATING CARD 1: INTERACTIVE DAILY & WEEKLY CALENDAR + KPI SUMMARY    */}
       {/* ===================================================================== */}

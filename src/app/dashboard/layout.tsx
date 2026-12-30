@@ -22,6 +22,8 @@ export default async function DashboardLayout({
         role: user.role,
         designation: user.designation,
         department: user.department,
+        isExternal: user.isExternal,
+        homeDepartment: user.homeDepartment,
         batchId: user.batchId,
         batchName: user.batch?.name || null,
         reminderMinutes: user.reminderMinutes,

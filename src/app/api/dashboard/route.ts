@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { getTeacherCourseIds } from "@/lib/course-access";
 import {
   calculateRuAttendanceStats,
   DAY_LABELS,
@@ -81,10 +82,19 @@ export async function GET(req: Request) {
   const changeWhere: Record<string, unknown> = {};
   const courseWhere: Record<string, unknown> = {};
 
+  const myCourseIds =
+    user.role === "TEACHER" ? await getTeacherCourseIds(user.id) : [];
+
   if (user.role === "TEACHER") {
-    slotWhere.teacherId = user.id;
-    changeWhere.teacherId = user.id;
-    courseWhere.teacherId = user.id;
+    if (myCourseIds.length > 0) {
+      slotWhere.OR = [{ teacherId: user.id }, { courseId: { in: myCourseIds } }];
+      changeWhere.OR = [{ teacherId: user.id }, { courseId: { in: myCourseIds } }];
+      courseWhere.id = { in: myCourseIds };
+    } else {
+      slotWhere.teacherId = user.id;
+      changeWhere.teacherId = user.id;
+      courseWhere.teacherId = user.id;
+    }
   } else if (user.role === "CR" && user.batchId) {
     slotWhere.batchId = user.batchId;
     changeWhere.batchId = user.batchId;
@@ -93,8 +103,11 @@ export async function GET(req: Request) {
 
   const dateChanges = await prisma.scheduleChange.findMany({
     where: {
-      ...changeWhere,
-      OR: [{ targetDate: selectedDate }, { originalDate: selectedDate }],
+      AND: [
+        changeWhere,
+        { approvalStatus: "APPROVED_LIVE" },
+        { OR: [{ targetDate: selectedDate }, { originalDate: selectedDate }] },
+      ],
     },
     include: {
       course: true,
@@ -392,11 +405,16 @@ export async function GET(req: Request) {
     }),
     prisma.scheduleChange.findMany({
       where: {
-        ...changeWhere,
-        OR: [
-          { targetDate: { gte: weekStartObj, lte: weekEndObj } },
-          { originalDate: { gte: weekStartObj, lte: weekEndObj } },
+        AND: [
+          changeWhere,
+          {
+            OR: [
+              { targetDate: { gte: weekStartObj, lte: weekEndObj } },
+              { originalDate: { gte: weekStartObj, lte: weekEndObj } },
+            ],
+          },
         ],
+        approvalStatus: "APPROVED_LIVE",
       },
       select: {
         type: true,

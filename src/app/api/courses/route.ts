@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { getTeacherCourseIds, isTeacherAssignedToCourse } from "@/lib/course-access";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -15,16 +16,18 @@ export async function GET(req: Request) {
   const mineOnly = searchParams.get("mine") === "true";
 
   const where: Record<string, unknown> = {};
-  if (user.role === "CR") {
+  if (user.role === "CR" || user.role === "STUDENT") {
     if (!user.batchId) {
       return NextResponse.json({ ok: true, courses: [] });
     }
     where.batchId = user.batchId;
   } else {
     if (mineOnly && user.role === "TEACHER") {
-      where.teacherId = user.id;
+      const myCourseIds = await getTeacherCourseIds(user.id);
+      where.id = { in: myCourseIds.length > 0 ? myCourseIds : ["__none__"] };
     } else if (teacherId) {
-      where.teacherId = teacherId;
+      const theirCourseIds = await getTeacherCourseIds(teacherId);
+      where.id = { in: theirCourseIds.length > 0 ? theirCourseIds : ["__none__"] };
     }
     if (batchId) {
       where.batchId = batchId;
@@ -37,7 +40,30 @@ export async function GET(req: Request) {
     include: {
       batch: true,
       teacher: {
-        select: { id: true, name: true, designation: true, phone: true },
+        select: {
+          id: true,
+          name: true,
+          designation: true,
+          phone: true,
+          isExternal: true,
+          homeDepartment: true,
+        },
+      },
+      coTeachers: {
+        select: {
+          id: true,
+          partLabel: true,
+          teacher: {
+            select: {
+              id: true,
+              name: true,
+              designation: true,
+              phone: true,
+              isExternal: true,
+              homeDepartment: true,
+            },
+          },
+        },
       },
       _count: {
         select: {
@@ -168,11 +194,14 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
   }
 
-  if (user.role === "TEACHER" && existing.teacherId !== user.id) {
-    return NextResponse.json(
-      { ok: false, error: "You can only update your own assigned courses" },
-      { status: 403 }
-    );
+  if (user.role === "TEACHER") {
+    const allowed = await isTeacherAssignedToCourse(existing.id, user.id);
+    if (!allowed) {
+      return NextResponse.json(
+        { ok: false, error: "You can only update your own assigned courses" },
+        { status: 403 }
+      );
+    }
   }
 
   const nextCollegiate = parsed.data.collegiateThreshold ?? existing.collegiateThreshold;
