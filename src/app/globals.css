@@ -220,6 +220,23 @@ html {
   }
 }
 
+@keyframes cloudDriftAcross {
+  0% {
+    transform: translate3d(-35vw, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.72;
+  }
+  92% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(115vw, -6px, 0);
+    opacity: 0;
+  }
+}
+
 .animate-hero-cinema {
   animation: heroCinemaPan 26s ease-in-out infinite;
   will-change: transform;
@@ -230,6 +247,23 @@ html {
   will-change: transform, opacity;
 }
 
+.animate-cloud-slow {
+  animation: cloudDriftAcross 54s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cloud-medium {
+  animation: cloudDriftAcross 38s linear infinite;
+  animation-delay: -16s;
+  will-change: transform, opacity;
+}
+
+.animate-cloud-fast {
+  animation: cloudDriftAcross 28s linear infinite;
+  animation-delay: -9s;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-delayed,
@@ -237,7 +271,10 @@ html {
   .animate-pulse-wave,
   .animate-marquee,
   .animate-hero-cinema,
-  .animate-sky-shimmer {
+  .animate-sky-shimmer,
+  .animate-cloud-slow,
+  .animate-cloud-medium,
+  .animate-cloud-fast {
     animation: none !important;
   }
 }

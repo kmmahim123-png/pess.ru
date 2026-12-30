@@ -275,9 +275,9 @@ export default function PessRajshahiPublicWebsite() {
       </header>
 
       {/* ===================================================================== */}
-      {/* 2. CLEAN CINEMATIC VIDEO-MOTION RAJSHAHI UNIVERSITY HERO              */}
+      {/* 2. CLEAN CINEMATIC DRIFTING-CLOUD RAJSHAHI UNIVERSITY HERO            */}
       {/* ===================================================================== */}
-      <section className="relative bg-[#002D52] text-white overflow-hidden min-h-[540px] sm:min-h-[650px] flex flex-col justify-between">
+      <section className="relative bg-[#003B6F] text-white overflow-hidden min-h-[560px] sm:min-h-[670px] flex flex-col justify-between">
         {/* Seamless 26s Drone-Glide Motion on Rajshahi University Administration Building */}
         <img
           src="/images/ru-campus-hero.jpg"
@@ -285,69 +285,96 @@ export default function PessRajshahiPublicWebsite() {
           className="animate-hero-cinema absolute inset-0 w-full h-full object-cover object-center"
         />
 
-        {/* Drifting Sunlight / Cloud Shimmer Layer for Continuous Video Feel */}
+        {/* Deep Blue Sky Blend at Top + Bottom Edge Vignette */}
         <div
           aria-hidden="true"
-          className="animate-sky-shimmer pointer-events-none absolute -top-24 left-0 w-[140%] h-72 bg-gradient-to-r from-transparent via-white/25 to-transparent blur-3xl"
+          className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#003B6F]/90 via-[#003B6F]/45 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/65 to-transparent"
         />
 
-        {/* Light Top & Bottom-Edge Only Gradient so Building & Lawn Stay Crystal Clear */}
+        {/* Layered Drifting Clouds Flying Across the Sky (Left -> Right) */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#003B6F]/85 via-[#003B6F]/35 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-60 sm:h-64 bg-gradient-to-t from-[#001D38]/95 via-[#001D38]/60 to-transparent"
-        />
+          className="pointer-events-none absolute inset-x-0 top-0 h-[52%] overflow-hidden"
+        >
+          {/* Cloud Layer 1 (High & Slow) */}
+          <div className="animate-cloud-slow absolute top-3 left-0 w-[340px] sm:w-[460px] h-24">
+            <div className="absolute left-6 top-6 w-44 h-14 rounded-full bg-white/30 blur-xl" />
+            <div className="absolute left-20 top-1 w-36 h-16 rounded-full bg-white/40 blur-lg" />
+            <div className="absolute left-40 top-5 w-48 h-14 rounded-full bg-white/25 blur-xl" />
+          </div>
+
+          {/* Cloud Layer 2 (Mid Sky) */}
+          <div className="animate-cloud-medium absolute top-16 sm:top-20 left-0 w-[380px] sm:w-[520px] h-28">
+            <div className="absolute left-4 top-8 w-52 h-16 rounded-full bg-white/35 blur-xl" />
+            <div className="absolute left-24 top-2 w-44 h-20 rounded-full bg-white/45 blur-lg" />
+            <div className="absolute left-48 top-7 w-56 h-16 rounded-full bg-white/30 blur-xl" />
+          </div>
+
+          {/* Cloud Layer 3 (Soft Wispy Foreground Cloud) */}
+          <div className="animate-cloud-fast absolute top-28 sm:top-36 left-0 w-[300px] sm:w-[420px] h-20">
+            <div className="absolute left-2 top-5 w-40 h-12 rounded-full bg-white/25 blur-xl" />
+            <div className="absolute left-24 top-1 w-48 h-14 rounded-full bg-white/35 blur-lg" />
+          </div>
+
+          {/* Drifting Sunlight Shimmer */}
+          <div className="animate-sky-shimmer absolute -top-20 left-0 w-[140%] h-64 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-3xl" />
+        </div>
 
         {/* Giant Crisp RAJSHAHI UNIVERSITY + Department Title in the Upper Sky */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none relative pt-5 sm:pt-8 px-4 text-center overflow-hidden"
+          className="pointer-events-none select-none relative z-10 pt-6 sm:pt-10 px-4 text-center overflow-hidden"
         >
-          <p className="font-serif font-extrabold tracking-[0.05em] text-[8.5vw] sm:text-[5.8vw] leading-none text-white/90 uppercase drop-shadow-md">
+          <p className="font-serif font-extrabold tracking-[0.04em] text-[8.8vw] sm:text-[6.2vw] leading-none text-white/95 uppercase drop-shadow-[0_4px_20px_rgba(0,20,45,0.45)]">
             RAJSHAHI UNIVERSITY
           </p>
-          <p className="mt-1.5 text-[10px] sm:text-sm md:text-base font-semibold tracking-[0.22em] text-blue-50/90 uppercase drop-shadow">
+          <p className="mt-1.5 text-[10px] sm:text-sm md:text-base font-semibold tracking-[0.2em] text-white/95 uppercase drop-shadow-[0_2px_10px_rgba(0,20,45,0.55)]">
             Department of Physical Education &amp; Sports Science
           </p>
         </div>
 
-        {/* Clean Bottom-Anchored Content */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-9 sm:pb-12 pt-44 sm:pt-56">
+        {/* Bottom-Anchored Lockup Matching Reference */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-9 sm:pb-12 pt-44 sm:pt-56">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#F4C327]">
-                <GraduationCap className="h-4 w-4 shrink-0" />
-                <span>Est. 2015 · Motihar Campus, Rajshahi-6205</span>
-              </div>
-
-              <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-white drop-shadow-md">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-sm sm:text-base font-semibold text-blue-100/95 drop-shadow">
+                রাজশাহী বিশ্ববিদ্যালয়
+              </p>
+              <h1 className="font-serif text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
                 UNIVERSITY OF RAJSHAHI
               </h1>
-              <p className="text-xs sm:text-sm text-blue-50/95 font-medium">
-                Department of Physical Education &amp; Sports Science · শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ
+              <p className="text-xs sm:text-sm font-bold tracking-wide text-white/95 uppercase drop-shadow">
+                Department of Physical Education &amp; Sports Science
+              </p>
+              <p className="text-sm sm:text-base font-semibold text-[#F4C327] drop-shadow">
+                শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ
+              </p>
+              <p className="text-[11px] sm:text-xs text-blue-100/85 pt-0.5">
+                The Seat of Academic Excellence · Est. 1953 · Dept. of PESS (Est. 2015)
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-3">
                 <Link href="/login">
                   <Button
                     size="lg"
-                    className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold px-6 h-11 shadow-lg gap-2.5 text-xs sm:text-sm"
+                    className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold px-6 h-10 shadow-lg gap-2 text-xs sm:text-sm"
                   >
                     <FourDotDiamond className="h-3 w-3" />
                     <span>Open DeptSync RU</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
-                <a href="#sports-science">
+                <a href="#admission">
                   <Button
                     size="lg"
                     variant="outline"
-                    className="rounded-full border-white/35 bg-[#002648]/60 backdrop-blur-sm text-white hover:bg-white/15 px-5 h-11 text-xs sm:text-sm"
+                    className="rounded-full border-white/35 bg-[#002648]/60 backdrop-blur-sm text-white hover:bg-white/15 px-5 h-10 text-xs sm:text-sm"
                   >
-                    Explore Department
+                    Admission &amp; Practical Guide
                   </Button>
                 </a>
               </div>
@@ -356,12 +383,14 @@ export default function PessRajshahiPublicWebsite() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="self-start md:self-end inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#002648]/70 border border-white/25 backdrop-blur-md hover:bg-white/15 transition-colors text-xs sm:text-sm font-medium text-white shrink-0"
+              className="self-start md:self-end inline-flex flex-col items-center gap-1.5 text-white hover:text-[#F4C327] transition-colors shrink-0"
             >
-              <span className="h-9 w-9 rounded-full bg-white text-[#003B6F] flex items-center justify-center shadow-sm">
-                <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+              <span className="h-12 w-12 rounded-full border-2 border-white/80 bg-[#002648]/50 backdrop-blur-md flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+                <Play className="h-4 w-4 fill-current ml-0.5" />
               </span>
-              <span>Campus &amp; Lab Tour</span>
+              <span className="text-xs font-medium tracking-wide drop-shadow">
+                Campus Tour | ক্যাম্পাস ট্যুর
+              </span>
             </button>
           </div>
         </div>
