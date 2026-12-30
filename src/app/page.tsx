@@ -278,21 +278,21 @@ export default function PessRajshahiPublicWebsite() {
       {/* 2. CLEAN CINEMATIC DRIFTING-CLOUD RAJSHAHI UNIVERSITY HERO            */}
       {/* ===================================================================== */}
       <section className="relative bg-[#003B6F] text-white overflow-hidden min-h-[560px] sm:min-h-[670px] flex flex-col justify-between">
-        {/* Seamless Motion on PESS Department Corridor & Signboard */}
+        {/* Static Rajshahi University Administration Building Hero (No Zoom Pan) */}
         <img
-          src="/images/dept/dept-corridor-bn.jpg"
-          alt="Department of Physical Education & Sports Science, University of Rajshahi"
-          className="animate-hero-cinema absolute inset-0 w-full h-full object-cover object-[50%_24%]"
+          src="/images/ru-campus-hero.jpg"
+          alt="University of Rajshahi Administration Building & Dr. Shamsuzzoha Memorial"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
 
-        {/* Subtle Top & Bottom Edge Vignette so Signboard & Corridor Stay Clear */}
+        {/* Deep Blue Sky Blend at Top + Bottom Edge Vignette */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#002244]/75 via-[#002244]/25 to-transparent"
+          className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#003B6F]/90 via-[#003B6F]/45 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/70 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/65 to-transparent"
         />
 
         {/* Layered Drifting Clouds Flying Across the Sky (Left -> Right) */}
@@ -392,6 +392,40 @@ export default function PessRajshahiPublicWebsite() {
                 Campus Tour | ক্যাম্পাস ট্যুর
               </span>
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 2B. DEPARTMENT CORRIDOR SHOWCASE (Right Below Hero)                   */}
+      {/* ===================================================================== */}
+      <section className="bg-[#001D38] border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-white/15 h-64 sm:h-80 md:h-[420px]">
+            <img
+              src="/images/dept/dept-corridor-bn.jpg"
+              alt="শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ — রাজশাহী বিশ্ববিদ্যালয়"
+              className="w-full h-full object-cover object-[50%_30%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#001428]/90 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-white">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#F4C327]">
+                  Department Entrance · প্রতিষ্ঠিত: ২০১৫
+                </p>
+                <h2 className="font-serif text-lg sm:text-2xl font-bold mt-0.5">
+                  শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ — রাজশাহী বিশ্ববিদ্যালয়
+                </h2>
+              </div>
+              <Link href="/login">
+                <Button
+                  size="sm"
+                  className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold text-xs px-5"
+                >
+                  Enter DeptSync RU Portal
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
