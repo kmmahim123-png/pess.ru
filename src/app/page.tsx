@@ -50,6 +50,11 @@ import {
   type PublicFacultyMember,
   type PublicResearchPaper,
 } from "@/data/pess-public-data";
+import {
+  PESS_VIDEO_CATEGORIES,
+  PESS_VIDEOS,
+  type PessVideoItem,
+} from "@/data/pess-videos";
 
 const DISCIPLINES = [
   "All",
@@ -118,6 +123,9 @@ export default function PessRajshahiPublicWebsite() {
   const [activeFaculty, setActiveFaculty] = useState<PublicFacultyMember | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [activePhoto, setActivePhoto] = useState<(typeof DEPT_GALLERY_PHOTOS)[number] | null>(null);
+  const [videoCategory, setVideoCategory] =
+    useState<(typeof PESS_VIDEO_CATEGORIES)[number]>("সবগুলো");
+  const [activeVideo, setActiveVideo] = useState<PessVideoItem | null>(null);
   const [liveNotices, setLiveNotices] = useState<
     Array<{
       id: string;
@@ -392,40 +400,6 @@ export default function PessRajshahiPublicWebsite() {
                 Campus Tour | ক্যাম্পাস ট্যুর
               </span>
             </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 2B. DEPARTMENT CORRIDOR SHOWCASE (Right Below Hero)                   */}
-      {/* ===================================================================== */}
-      <section className="bg-[#001D38] border-y border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-white/15 h-64 sm:h-80 md:h-[420px]">
-            <img
-              src="/images/dept/dept-corridor-bn.jpg"
-              alt="শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ — রাজশাহী বিশ্ববিদ্যালয়"
-              className="w-full h-full object-cover object-[50%_30%]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#001428]/90 via-transparent to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-white">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#F4C327]">
-                  Department Entrance · প্রতিষ্ঠিত: ২০১৫
-                </p>
-                <h2 className="font-serif text-lg sm:text-2xl font-bold mt-0.5">
-                  শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ — রাজশাহী বিশ্ববিদ্যালয়
-                </h2>
-              </div>
-              <Link href="/login">
-                <Button
-                  size="sm"
-                  className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold text-xs px-5"
-                >
-                  Enter DeptSync RU Portal
-                </Button>
-              </Link>
-            </div>
           </div>
         </div>
       </section>
@@ -1051,6 +1025,80 @@ export default function PessRajshahiPublicWebsite() {
       </section>
 
       {/* ===================================================================== */}
+      {/* 7B. PESS VIDEO SERIES (24 EXPLANATORY VIDEOS — ZERO-BLOAT INDEX)      */}
+      {/* ===================================================================== */}
+      <section id="videos" className="py-16 bg-white border-t border-[#003B6F]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C68B19] mb-1">
+                PESS Video Series (16:9 HD · 24 Episodes)
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#062A4C]">
+                স্পোর্টস সায়েন্স, ক্যারিয়ার ও ভর্তি গাইড ভিডিও সিরিজ
+              </h2>
+              <p className="text-xs sm:text-sm text-[#555D66] mt-1">
+                শিক্ষার্থী ও অভিভাবকদের সব প্রশ্নের উত্তর—২৪টি সংক্ষিপ্ত ভিডিও ও পূর্ণ বাংলা ব্যাখ্যাসহ।
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-6">
+            {PESS_VIDEO_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setVideoCategory(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  videoCategory === cat
+                    ? "bg-[#003B6F] text-white"
+                    : "bg-[#F6F4EE] text-[#555D66] border border-[#003B6F]/10 hover:bg-[#003B6F]/5"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PESS_VIDEOS.filter(
+              (v) => videoCategory === "সবগুলো" || v.category === videoCategory
+            ).map((vid) => (
+              <button
+                key={vid.id}
+                type="button"
+                onClick={() => setActiveVideo(vid)}
+                className="text-left group rounded-2xl bg-[#F6F4EE]/70 hover:bg-white border border-[#003B6F]/10 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#003B6F] text-[#F4C327]">
+                      <Play className="h-3 w-3 fill-current" />
+                      Episode {String(vid.id).padStart(2, "0")}
+                    </span>
+                    <span className="text-[11px] font-mono text-[#555D66]">
+                      {Math.round(vid.durationSec)}s
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#C68B19]">{vid.category}</p>
+                  <h3 className="text-sm sm:text-base font-bold text-[#062A4C] mt-1 leading-snug group-hover:text-[#003B6F]">
+                    {vid.title}
+                  </h3>
+                  <p className="text-xs text-[#555D66] mt-2 line-clamp-2 leading-relaxed">
+                    {vid.script}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#003B6F] pt-2 border-t border-[#003B6F]/10">
+                  {vid.youtubeId || vid.videoUrl ? "Watch Video" : "Watch / Read Script"}{" "}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
       {/* 8. SIMPLE DEEP NAVY FOOTER                                            */}
       {/* ===================================================================== */}
       <footer className="bg-[#002D52] text-white relative mt-auto">
@@ -1139,6 +1187,72 @@ export default function PessRajshahiPublicWebsite() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* VIDEO SERIES PLAYER & SCRIPT MODAL */}
+      <Dialog open={!!activeVideo} onOpenChange={(o) => !o && setActiveVideo(null)}>
+        <DialogContent className="max-w-2xl">
+          {activeVideo && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-2 text-xs text-[#C68B19] font-semibold">
+                  <span>Episode {String(activeVideo.id).padStart(2, "0")}</span>
+                  <span>·</span>
+                  <span>{activeVideo.category}</span>
+                  <span>·</span>
+                  <span>{Math.round(activeVideo.durationSec)}s (16:9 HD)</span>
+                </div>
+                <DialogTitle className="font-serif text-lg sm:text-xl text-[#062A4C]">
+                  {activeVideo.title}
+                </DialogTitle>
+              </DialogHeader>
+
+              <div className="mt-2 space-y-4">
+                {activeVideo.youtubeId ? (
+                  <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                    <iframe
+                      className="w-full h-full"
+                      src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
+                      title={activeVideo.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : activeVideo.videoUrl ? (
+                  <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                    <video
+                      src={activeVideo.videoUrl}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="w-full h-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-[#002D52] text-white p-5 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold text-[#F4C327] uppercase tracking-wider">
+                        Zero-Storage Cloud Video Slot
+                      </p>
+                      <p className="text-xs text-blue-100/90 mt-1">
+                        File: <code className="font-mono">{activeVideo.filename}</code> ({activeVideo.sizeMb} MB) — Upload to YouTube (unlisted/public) and add its <code className="font-mono">youtubeId</code> in <code className="font-mono">pess-videos.ts</code> to stream with 0 MB server storage.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-xl bg-[#F6F4EE] border border-[#003B6F]/10 p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#003B6F] mb-1.5">
+                    সম্পূর্ণ বাংলা স্ক্রিপ্ট ও ব্যাখ্যা
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#062A4C] leading-relaxed">
+                    {activeVideo.script}
+                  </p>
                 </div>
               </div>
             </>
