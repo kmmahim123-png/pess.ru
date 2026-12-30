@@ -1163,6 +1163,9 @@ export default function PessRajshahiPublicWebsite() {
             <Link href="/dashboard/routine" className="hover:text-[#F4C327]">
               Master Routine
             </Link>
+            <Link href="/presentation" className="hover:text-[#F4C327] font-semibold text-[#F4C327]">
+              Presentation Slides
+            </Link>
             <Link href="/register" className="hover:text-[#F4C327]">
               Register
             </Link>

@@ -11,6 +11,9 @@ const SAFE_USER_SELECT = {
   name: true,
   role: true,
   designation: true,
+  isExternal: true,
+  homeDepartment: true,
+  rollNumber: true,
   batchId: true,
   batch: true,
   isVerified: true,
@@ -34,8 +37,11 @@ export async function GET() {
 const adminCreateUserSchema = z.object({
   phone: z.string().min(10),
   name: z.string().trim().min(2).max(100),
-  role: z.enum(["ADMIN", "TEACHER", "CR"]),
+  role: z.enum(["ADMIN", "TEACHER", "CR", "STUDENT"]),
   designation: z.string().trim().max(120).optional(),
+  isExternal: z.boolean().optional().default(false),
+  homeDepartment: z.string().trim().max(120).optional().nullable(),
+  rollNumber: z.string().trim().max(40).optional().nullable(),
   batchId: z.string().optional().nullable(),
   password: z.string().min(6).default("Password123!"),
 });
@@ -69,10 +75,10 @@ export async function POST(req: Request) {
     );
   }
 
-  if (parsed.data.role === "CR") {
+  if (parsed.data.role === "CR" || parsed.data.role === "STUDENT") {
     if (!parsed.data.batchId) {
       return NextResponse.json(
-        { ok: false, error: "Class Representatives must be assigned to a valid batch" },
+        { ok: false, error: "CRs and Students must be assigned to a valid batch" },
         { status: 400 }
       );
     }
@@ -101,7 +107,16 @@ export async function POST(req: Request) {
       name: parsed.data.name,
       role: parsed.data.role,
       designation: parsed.data.designation || null,
-      batchId: parsed.data.role === "CR" ? parsed.data.batchId! : null,
+      isExternal: parsed.data.role === "TEACHER" ? Boolean(parsed.data.isExternal) : false,
+      homeDepartment:
+        parsed.data.role === "TEACHER" && parsed.data.isExternal
+          ? parsed.data.homeDepartment?.trim() || "Visiting Faculty"
+          : null,
+      rollNumber: parsed.data.role === "STUDENT" ? parsed.data.rollNumber?.trim() || null : null,
+      batchId:
+        parsed.data.role === "CR" || parsed.data.role === "STUDENT"
+          ? parsed.data.batchId!
+          : null,
       isVerified: true,
     },
     select: SAFE_USER_SELECT,
@@ -115,8 +130,10 @@ const adminPatchUserSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   phone: z.string().min(10).optional(),
   isVerified: z.boolean().optional(),
-  role: z.enum(["ADMIN", "TEACHER", "CR"]).optional(),
+  role: z.enum(["ADMIN", "TEACHER", "CR", "STUDENT"]).optional(),
   designation: z.string().trim().max(120).nullable().optional(),
+  isExternal: z.boolean().optional(),
+  homeDepartment: z.string().trim().max(120).nullable().optional(),
   batchId: z.string().nullable().optional(),
 });
 
@@ -141,7 +158,7 @@ export async function PATCH(req: Request) {
     );
   }
 
-  const { id, name, phone, isVerified, role, designation, batchId } = parsed.data;
+  const { id, name, phone, isVerified, role, designation, isExternal, homeDepartment, batchId } = parsed.data;
 
   if (id === user.id) {
     if (isVerified === false) {
@@ -209,8 +226,13 @@ export async function PATCH(req: Request) {
   if (typeof isVerified === "boolean") data.isVerified = isVerified;
   if (role) data.role = role;
   if (designation !== undefined) data.designation = designation;
+  if (typeof isExternal === "boolean") data.isExternal = isExternal;
+  if (homeDepartment !== undefined) data.homeDepartment = homeDepartment;
   if (batchId !== undefined || role) {
-    data.batchId = effectiveRole === "CR" ? effectiveBatchId : null;
+    data.batchId =
+      effectiveRole === "CR" || effectiveRole === "STUDENT"
+        ? effectiveBatchId
+        : null;
   }
 
   const updated = await prisma.user.update({

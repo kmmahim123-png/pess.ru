@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateRuAttendanceStats, isValidDateStr, parseDateOnly } from "@/lib/utils";
+import { isTeacherAssignedToCourse } from "@/lib/course-access";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -37,11 +38,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
   }
 
-  if (user.role === "TEACHER" && course.teacherId !== user.id) {
-    return NextResponse.json(
-      { ok: false, error: "You can only view attendance for your own assigned courses" },
-      { status: 403 }
-    );
+  if (user.role === "TEACHER") {
+    const allowed = await isTeacherAssignedToCourse(course.id, user.id);
+    if (!allowed) {
+      return NextResponse.json(
+        { ok: false, error: "You can only view attendance for your own assigned courses" },
+        { status: 403 }
+      );
+    }
   }
 
   const [students, sessions] = await Promise.all([
@@ -166,11 +170,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
   }
 
-  if (user.role === "TEACHER" && course.teacherId !== user.id) {
-    return NextResponse.json(
-      { ok: false, error: "You can only record attendance for your assigned courses" },
-      { status: 403 }
-    );
+  if (user.role === "TEACHER") {
+    const allowed = await isTeacherAssignedToCourse(course.id, user.id);
+    if (!allowed) {
+      return NextResponse.json(
+        { ok: false, error: "You can only record attendance for your assigned courses" },
+        { status: 403 }
+      );
+    }
   }
 
   // Verify existing session ownership before allowing overwrite (prevents cross-course IDOR)
@@ -281,8 +288,11 @@ export async function DELETE(req: Request) {
   if (!sess) {
     return NextResponse.json({ ok: false, error: "Session not found" }, { status: 404 });
   }
-  if (user.role === "TEACHER" && sess.course.teacherId !== user.id) {
-    return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  if (user.role === "TEACHER") {
+    const allowed = await isTeacherAssignedToCourse(sess.courseId, user.id);
+    if (!allowed) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
   }
 
   await prisma.attendanceSession.delete({ where: { id } });

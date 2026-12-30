@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { checkSmsBalance, sendBulkSms, sendSingleSms } from "@/lib/sms";
+import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
 const singleSmsSchema = z.object({
   phone: z.string().min(10, "Valid Bangladesh phone number is required").max(20),
@@ -40,6 +41,18 @@ export async function POST(req: Request) {
   }
   if (user.role !== "ADMIN" && user.role !== "TEACHER") {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  }
+
+  const rl = checkRateLimit({
+    key: `sms:${user.id}`,
+    limit: 25,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitExceededResponse(
+      rl.retryAfterSec,
+      "SMS hourly dispatch limit reached. Please wait before sending more SMS alerts."
+    );
   }
 
   let body: Record<string, unknown>;

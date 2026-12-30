@@ -4,6 +4,11 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isValidBdPhone, normalizeBdPhoneLocal } from "@/lib/phone";
 import { clearAuthCookie, setAuthCookie, signSessionToken } from "@/lib/auth";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 const loginSchema = z.object({
   phone: z.string().min(10, "Enter your Bangladesh mobile number"),
@@ -12,6 +17,7 @@ const loginSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
@@ -26,6 +32,19 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { ok: false, error: "Please enter a valid BD mobile number (01XXXXXXXXX)" },
         { status: 400 }
+      );
+    }
+
+    // Brute-force protection: max 12 login attempts per 15 minutes per IP + phone
+    const rl = checkRateLimit({
+      key: `login:${ip}:${phone}`,
+      limit: 12,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl.retryAfterSec,
+        "Too many login attempts. Please wait a few minutes before trying again."
       );
     }
 

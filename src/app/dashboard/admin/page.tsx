@@ -52,10 +52,18 @@ export default function AdminControlCenterPage() {
   // Create User Form
   const [uPhone, setUPhone] = useState("");
   const [uName, setUName] = useState("");
-  const [uRole, setURole] = useState<"TEACHER" | "CR" | "ADMIN">("TEACHER");
+  const [uRole, setURole] = useState<"TEACHER" | "CR" | "STUDENT" | "ADMIN">("TEACHER");
   const [uDesig, setUDesig] = useState("Assistant Professor");
+  const [uIsExternal, setUIsExternal] = useState(false);
+  const [uHomeDept, setUHomeDept] = useState("");
+  const [uRollNumber, setURollNumber] = useState("");
   const [uBatchId, setUBatchId] = useState("");
   const [uPassword, setUPassword] = useState("Password123!");
+
+  // Co-Teacher assignment state per course
+  const [coTeacherDraft, setCoTeacherDraft] = useState<
+    Record<string, { teacherId: string; partLabel: string }>
+  >({});
 
   // Inline Edit User / Change Batch CR Phone State
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
@@ -152,7 +160,10 @@ export default function AdminControlCenterPage() {
         name: uName,
         role: uRole,
         designation: uDesig,
-        batchId: uRole === "CR" ? uBatchId : null,
+        isExternal: uRole === "TEACHER" ? uIsExternal : false,
+        homeDepartment: uRole === "TEACHER" && uIsExternal ? uHomeDept : null,
+        rollNumber: uRole === "STUDENT" ? uRollNumber : null,
+        batchId: uRole === "CR" || uRole === "STUDENT" ? uBatchId : null,
         password: uPassword,
       }),
     });
@@ -164,7 +175,49 @@ export default function AdminControlCenterPage() {
     toast({ title: "Account Created & Whitelisted!", variant: "success" });
     setUPhone("");
     setUName("");
+    setUIsExternal(false);
+    setUHomeDept("");
+    setURollNumber("");
     loadAdminData();
+  }
+
+  async function addCoTeacher(courseId: string) {
+    const draft = coTeacherDraft[courseId];
+    if (!draft?.teacherId) {
+      toast({ title: "Select a teacher first", variant: "error" });
+      return;
+    }
+    const res = await fetch("/api/courses/teachers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        courseId,
+        teacherId: draft.teacherId,
+        partLabel: draft.partLabel || null,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      toast({
+        title: "Could Not Add Co-Teacher",
+        description: data.error || "Check selection",
+        variant: "error",
+      });
+      return;
+    }
+    toast({ title: "Co-Teacher Assigned!", variant: "success" });
+    setCoTeacherDraft((prev) => ({ ...prev, [courseId]: { teacherId: "", partLabel: "" } }));
+    loadAdminData();
+  }
+
+  async function removeCoTeacher(linkId: string) {
+    const res = await fetch(`/api/courses/teachers?linkId=${encodeURIComponent(linkId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      toast({ title: "Co-Teacher Removed", variant: "success" });
+      loadAdminData();
+    }
   }
 
   async function toggleVerifyUser(id: string, current: boolean) {
@@ -340,20 +393,50 @@ export default function AdminControlCenterPage() {
                     <select
                       value={uRole}
                       onChange={(e) =>
-                        setURole(e.target.value as "TEACHER" | "CR" | "ADMIN")
+                        setURole(
+                          e.target.value as "TEACHER" | "CR" | "STUDENT" | "ADMIN"
+                        )
                       }
                       className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
                     >
-                      <option value="TEACHER">TEACHER (Faculty)</option>
+                      <option value="TEACHER">TEACHER (Internal / Guest Faculty)</option>
                       <option value="CR">CR (Class Representative)</option>
+                      <option value="STUDENT">STUDENT (Batch Portal)</option>
                       <option value="ADMIN">ADMIN (Chairman / Office)</option>
                     </select>
                     <Input
-                      placeholder="Designation / Roll"
+                      placeholder={
+                        uRole === "STUDENT"
+                          ? "Optional Note"
+                          : "Designation (e.g. Professor)"
+                      }
                       value={uDesig}
                       onChange={(e) => setUDesig(e.target.value)}
                     />
-                    {uRole === "CR" && (
+                    {uRole === "TEACHER" && (
+                      <div className="flex items-center gap-2 rounded-lg border border-input px-3 h-10 text-xs">
+                        <input
+                          id="admin-external-teacher"
+                          type="checkbox"
+                          checked={uIsExternal}
+                          onChange={(e) => setUIsExternal(e.target.checked)}
+                        />
+                        <label
+                          htmlFor="admin-external-teacher"
+                          className="cursor-pointer font-semibold"
+                        >
+                          Guest / External Dept. Teacher
+                        </label>
+                      </div>
+                    )}
+                    {uRole === "TEACHER" && uIsExternal && (
+                      <Input
+                        placeholder="Home Dept (e.g. Psychology, Statistics)"
+                        value={uHomeDept}
+                        onChange={(e) => setUHomeDept(e.target.value)}
+                      />
+                    )}
+                    {(uRole === "CR" || uRole === "STUDENT") && (
                       <select
                         value={uBatchId}
                         onChange={(e) => setUBatchId(e.target.value)}
@@ -365,6 +448,13 @@ export default function AdminControlCenterPage() {
                           </option>
                         ))}
                       </select>
+                    )}
+                    {uRole === "STUDENT" && (
+                      <Input
+                        placeholder="Student Roll (e.g. 2410876105)"
+                        value={uRollNumber}
+                        onChange={(e) => setURollNumber(e.target.value)}
+                      />
                     )}
                     <Input
                       placeholder="Initial Password"
@@ -400,6 +490,8 @@ export default function AdminControlCenterPage() {
                           phone: string;
                           role: string;
                           designation: string | null;
+                          isExternal?: boolean;
+                          homeDepartment?: string | null;
                           batchId: string | null;
                           isVerified: boolean;
                           batch?: { name: string } | null;
@@ -431,17 +523,24 @@ export default function AdminControlCenterPage() {
                               )}
                             </td>
                             <td className="py-2.5 px-2">
-                              <Badge
-                                variant={
-                                  usr.role === "ADMIN"
-                                    ? "warning"
-                                    : usr.role === "CR"
-                                    ? "info"
-                                    : "secondary"
-                                }
-                              >
-                                {usr.role}
-                              </Badge>
+                              <div className="flex flex-wrap gap-1">
+                                <Badge
+                                  variant={
+                                    usr.role === "ADMIN"
+                                      ? "warning"
+                                      : usr.role === "CR"
+                                      ? "info"
+                                      : "secondary"
+                                  }
+                                >
+                                  {usr.role}
+                                </Badge>
+                                {usr.isExternal && (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    Guest · {usr.homeDepartment || "External"}
+                                  </Badge>
+                                )}
+                              </div>
                             </td>
                             <td className="py-2.5 px-2 text-xs text-muted-foreground">
                               {isEditing && usr.role === "CR" ? (
@@ -920,47 +1019,142 @@ export default function AdminControlCenterPage() {
                     title: string;
                     credits: number;
                     batch: { name: string };
-                    teacher: { name: string };
+                    teacher: { id?: string; name: string };
+                    coTeachers?: Array<{
+                      id: string;
+                      partLabel?: string | null;
+                      teacher: {
+                        id: string;
+                        name: string;
+                        isExternal?: boolean;
+                        homeDepartment?: string | null;
+                      };
+                    }>;
                   };
+                  const draft = coTeacherDraft[crs.id] || {
+                    teacherId: "",
+                    partLabel: "",
+                  };
+                  const teacherOptions = users.filter(
+                    (u) =>
+                      (u.role === "TEACHER" || u.role === "ADMIN") &&
+                      String(u.id) !== crs.teacher.id &&
+                      !(crs.coTeachers || []).some(
+                        (ct) => ct.teacher.id === String(u.id)
+                      )
+                  );
                   return (
                     <Card key={crs.id}>
-                      <CardContent className="p-4 flex justify-between items-start gap-2">
-                        <div>
-                          <Badge>{crs.code}</Badge>
-                          <h3 className="font-bold mt-1">{crs.title}</h3>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {crs.batch.name} • Teacher: {crs.teacher.name}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            if (
-                              !window.confirm(
-                                `Delete course "${crs.code} — ${crs.title}"? Its attendance, assessments, slides, and routine slots will be removed.`
-                              )
-                            ) {
-                              return;
-                            }
-                            const res = await fetch(`/api/courses?id=${crs.id}`, {
-                              method: "DELETE",
-                            });
-                            if (!res.ok) {
-                              const data = await res.json().catch(() => ({}));
-                              toast({
-                                title: "Delete Failed",
-                                description: data.error || "Could not delete course",
-                                variant: "error",
+                      <CardContent className="p-4 space-y-3">
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <Badge>{crs.code}</Badge>
+                            <h3 className="font-bold mt-1">{crs.title}</h3>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {crs.batch.name} • Lead: {crs.teacher.name}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (
+                                !window.confirm(
+                                  `Delete course "${crs.code} — ${crs.title}"? Its attendance, assessments, slides, and routine slots will be removed.`
+                                )
+                              ) {
+                                return;
+                              }
+                              const res = await fetch(`/api/courses?id=${crs.id}`, {
+                                method: "DELETE",
                               });
-                              return;
-                            }
-                            toast({ title: "Course Deleted", variant: "success" });
-                            loadAdminData();
-                          }}
-                          className="text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                              if (!res.ok) {
+                                const data = await res.json().catch(() => ({}));
+                                toast({
+                                  title: "Delete Failed",
+                                  description: data.error || "Could not delete course",
+                                  variant: "error",
+                                });
+                                return;
+                              }
+                              toast({ title: "Course Deleted", variant: "success" });
+                              loadAdminData();
+                            }}
+                            className="text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        {/* Co-Teachers (Multi-Teacher Course Support) */}
+                        <div className="pt-2 border-t space-y-2">
+                          <p className="text-[11px] font-semibold text-muted-foreground">
+                            Co-Teachers (2nd / Guest Teacher):
+                          </p>
+                          {crs.coTeachers && crs.coTeachers.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {crs.coTeachers.map((ct) => (
+                                <span
+                                  key={ct.id}
+                                  className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold"
+                                >
+                                  {ct.teacher.name}
+                                  {ct.partLabel ? ` (${ct.partLabel})` : ""}
+                                  {ct.teacher.isExternal ? " · Guest" : ""}
+                                  <button
+                                    type="button"
+                                    onClick={() => removeCoTeacher(ct.id)}
+                                    className="text-muted-foreground hover:text-destructive ml-0.5"
+                                    title="Remove co-teacher"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-1.5">
+                            <select
+                              value={draft.teacherId}
+                              onChange={(e) =>
+                                setCoTeacherDraft((prev) => ({
+                                  ...prev,
+                                  [crs.id]: { ...draft, teacherId: e.target.value },
+                                }))
+                              }
+                              className="flex h-8 flex-1 min-w-[130px] rounded-md border border-input bg-background px-2 text-xs"
+                            >
+                              <option value="">+ Assign 2nd Teacher...</option>
+                              {teacherOptions.map((u) => (
+                                <option key={String(u.id)} value={String(u.id)}>
+                                  {String(u.name)}
+                                  {(u as { isExternal?: boolean }).isExternal
+                                    ? " (Guest)"
+                                    : ""}
+                                </option>
+                              ))}
+                            </select>
+                            <Input
+                              placeholder="Part B / Lab"
+                              value={draft.partLabel}
+                              onChange={(e) =>
+                                setCoTeacherDraft((prev) => ({
+                                  ...prev,
+                                  [crs.id]: { ...draft, partLabel: e.target.value },
+                                }))
+                              }
+                              className="h-8 w-24 text-xs"
+                            />
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-8 text-xs"
+                              onClick={() => addCoTeacher(crs.id)}
+                            >
+                              Add
+                            </Button>
+                          </div>
+                        </div>
                       </CardContent>
                     </Card>
                   );

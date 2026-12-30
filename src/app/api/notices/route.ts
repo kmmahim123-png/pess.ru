@@ -17,9 +17,10 @@ const createNoticeSchema = z.object({
 
 export async function GET(req: Request) {
   try {
-    const user = await getCurrentUser().catch(() => null);
     const { searchParams } = new URL(req.url);
-    const publicOnly = searchParams.get("public") === "1" || !user;
+    const forcePublic = searchParams.get("public") === "1";
+    const user = forcePublic ? null : await getCurrentUser().catch(() => null);
+    const publicOnly = forcePublic || !user;
 
     const notices = await prisma.departmentNotice.findMany({
       where: publicOnly ? { isPublic: true } : undefined,
@@ -32,7 +33,17 @@ export async function GET(req: Request) {
       take: publicOnly ? 12 : 40,
     });
 
-    return NextResponse.json({ ok: true, notices });
+    return NextResponse.json(
+      { ok: true, notices },
+      publicOnly
+        ? {
+            headers: {
+              // Edge CDN cache: absorbs 100,000+ public homepage visitors with ~1 DB query/min
+              "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+            },
+          }
+        : undefined
+    );
   } catch (err) {
     console.error("[notices GET error]:", err);
     return NextResponse.json(

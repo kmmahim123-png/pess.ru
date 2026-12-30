@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getAiConfigStatus, runMultimodalAiJson } from "@/lib/ai";
 import { getDhakaNow, shiftDateStr } from "@/lib/utils";
+import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
 export interface ExtractedRoutineClass {
   dayOfWeek: "SUN" | "MON" | "TUE" | "WED" | "THU";
@@ -296,6 +297,18 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user || (user.role !== "TEACHER" && user.role !== "ADMIN")) {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+  }
+
+  const rl = checkRateLimit({
+    key: `ai-parse:${user.id}`,
+    limit: 20,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitExceededResponse(
+      rl.retryAfterSec,
+      "AI Routine Parser hourly quota reached. Please try again shortly."
+    );
   }
 
   try {

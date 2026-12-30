@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { runMultimodalAiJson } from "@/lib/ai";
 import { getDhakaNow, isValidDateStr, shiftDateStr } from "@/lib/utils";
+import { isTeacherAssignedToCourse } from "@/lib/course-access";
+import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
 interface ScannedSessionPayload {
   summary: string;
@@ -27,6 +29,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
+  const rl = checkRateLimit({
+    key: `ai-scan:${user.id}`,
+    limit: 20,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitExceededResponse(
+      rl.retryAfterSec,
+      "AI Khata Scanner hourly quota reached. Please try again shortly."
+    );
+  }
+
   try {
     const formData = await req.formData();
     const courseId = String(formData.get("courseId") || "");
@@ -38,6 +52,12 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json(
+        { ok: false, error: "Image/PDF exceeds 10 MB limit. Please capture a smaller photo." },
+        { status: 413 }
+      );
+    }
 
     const course = await prisma.course.findUnique({
       where: { id: courseId },
@@ -46,11 +66,14 @@ export async function POST(req: Request) {
     if (!course) {
       return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
     }
-    if (user.role === "TEACHER" && course.teacherId !== user.id) {
-      return NextResponse.json(
-        { ok: false, error: "You can only scan attendance registers for your own courses" },
-        { status: 403 }
-      );
+    if (user.role === "TEACHER") {
+      const assigned = await isTeacherAssignedToCourse(course.id, user.id);
+      if (!assigned) {
+        return NextResponse.json(
+          { ok: false, error: "You can only scan attendance registers for your own assigned courses" },
+          { status: 403 }
+        );
+      }
     }
 
     const students = await prisma.student.findMany({

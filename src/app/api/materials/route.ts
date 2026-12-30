@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { convertOfficeBufferToPdf } from "@/lib/pdf-converter";
 import { notifyBatchCRs } from "@/lib/push";
+import { isTeacherAssignedToCourse } from "@/lib/course-access";
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".pptx", ".ppt", ".docx", ".doc"]);
 // D1 row limit friendly cap (8 MB per upload, plenty for lecture slides & PDFs)
@@ -123,11 +124,14 @@ export async function POST(req: Request) {
     if (!targetCourse) {
       return NextResponse.json({ ok: false, error: "Target course not found" }, { status: 404 });
     }
-    if (user.role === "TEACHER" && targetCourse.teacherId !== user.id) {
-      return NextResponse.json(
-        { ok: false, error: "You can only reuse slides into your own assigned courses" },
-        { status: 403 }
-      );
+    if (user.role === "TEACHER") {
+      const allowed = await isTeacherAssignedToCourse(targetCourse.id, user.id);
+      if (!allowed) {
+        return NextResponse.json(
+          { ok: false, error: "You can only reuse slides into your own assigned courses" },
+          { status: 403 }
+        );
+      }
     }
 
     const sources = await prisma.studyMaterial.findMany({
@@ -219,11 +223,14 @@ export async function POST(req: Request) {
     if (!course) {
       return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
     }
-    if (user.role === "TEACHER" && course.teacherId !== user.id) {
-      return NextResponse.json(
-        { ok: false, error: "You can only upload study materials to your own assigned courses" },
-        { status: 403 }
-      );
+    if (user.role === "TEACHER") {
+      const allowed = await isTeacherAssignedToCourse(course.id, user.id);
+      if (!allowed) {
+        return NextResponse.json(
+          { ok: false, error: "You can only upload study materials to your own assigned courses" },
+          { status: 403 }
+        );
+      }
     }
 
     const safeStem = file.name

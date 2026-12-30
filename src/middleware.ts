@@ -15,11 +15,33 @@ function getJwtSecret() {
   return new TextEncoder().encode(secret);
 }
 
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com https://profile.ru.ac.bd",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co https://generativelanguage.googleapis.com",
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
+  "media-src 'self' blob: data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 function applySecurityHeaders(res: NextResponse) {
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=(self)");
+  res.headers.set("Content-Security-Policy", CSP_HEADER);
+  if (process.env.NODE_ENV === "production") {
+    res.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    );
+  }
   return res;
 }
 
