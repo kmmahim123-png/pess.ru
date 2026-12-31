@@ -50,6 +50,7 @@ interface StudentOverviewData {
     newStartTime: string | null;
     newEndTime: string | null;
     reason: string | null;
+    lessonTopic?: string | null;
     course: { code: string; title: string };
     room: { roomNumber: string } | null;
     teacher: { name: string };
@@ -268,6 +269,11 @@ export default function StudentPortalPage() {
                           {sc.newStartTime ? `${sc.newStartTime}–${sc.newEndTime} · ` : ""}
                           {sc.room?.roomNumber || "TBA"} · {sc.reason || "Department Notice"}
                         </p>
+                        {sc.lessonTopic && (
+                          <p className="text-[11px] font-medium text-[#0D4785] dark:text-sky-300 mt-1">
+                            📖 Tomorrow&apos;s Topic: {sc.lessonTopic}
+                          </p>
+                        )}
                       </div>
                     </div>
                   ))}

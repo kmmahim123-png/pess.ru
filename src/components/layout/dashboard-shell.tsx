@@ -525,6 +525,17 @@ export function DashboardShell({
               <CalendarDays className="h-[19px] w-[19px]" />
             </Link>
 
+            {/* Quick Mobile Sign Out Icon (always reachable without opening drawer) */}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="lg:hidden p-2 rounded-lg text-white/90 hover:bg-red-500/30 hover:text-white transition-colors"
+              aria-label="Sign Out"
+              title={t("Sign Out", "লগআউট")}
+            >
+              <LogOut className="h-[19px] w-[19px]" />
+            </button>
+
             {/* Notification Bell */}
             <div className="relative">
               <button
@@ -739,34 +750,36 @@ export function DashboardShell({
               className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div className="relative z-10 w-72 max-w-[82vw] bg-card h-full p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-[#EBF3FC] p-1 flex items-center justify-center">
-                      <img
-                        src="/logo.png"
-                        alt="Logo"
-                        className="h-6 w-6 object-contain"
-                      />
-                    </div>
-                    <div>
-                      <p className="font-bold text-sm text-foreground">
-                        DeptSync RU
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        Dept. of PESS, RU
-                      </p>
-                    </div>
+            <div className="relative z-10 w-72 max-w-[82vw] bg-card h-[100dvh] flex flex-col shadow-2xl overflow-hidden">
+              {/* Fixed Drawer Header */}
+              <div className="shrink-0 p-4 pb-3 border-b flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-full bg-[#EBF3FC] p-1 flex items-center justify-center">
+                    <img
+                      src="/logo.png"
+                      alt="Logo"
+                      className="h-6 w-6 object-contain"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <X className="h-5 w-5 text-muted-foreground" />
-                  </button>
+                  <div>
+                    <p className="font-bold text-sm text-foreground">
+                      DeptSync RU
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Dept. of PESS, RU
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <X className="h-5 w-5 text-muted-foreground" />
+                </button>
+              </div>
 
+              {/* Scrollable Middle Area */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 <InstallPwaButton className="w-full" />
 
                 <nav className="space-y-1">
@@ -795,9 +808,10 @@ export function DashboardShell({
                 </nav>
               </div>
 
-              <div className="pt-4 border-t space-y-2.5">
+              {/* ALWAYS-VISIBLE Pinned Footer with Sign Out */}
+              <div className="shrink-0 p-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t bg-card space-y-2.5">
                 <div>
-                  <p className="text-xs font-semibold text-foreground">
+                  <p className="text-xs font-semibold text-foreground truncate">
                     {user.name}
                   </p>
                   <p className="text-[11px] text-muted-foreground tabular-nums">
@@ -807,7 +821,7 @@ export function DashboardShell({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full text-destructive hover:text-destructive"
+                  className="w-full border-red-300 bg-red-50/70 text-destructive hover:bg-red-100 hover:text-destructive font-bold"
                   onClick={handleLogout}
                 >
                   <LogOut className="h-4 w-4" />

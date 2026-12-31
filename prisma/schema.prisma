@@ -245,6 +245,7 @@ model ScheduleChange {
   newStartTime       String?
   newEndTime         String?
   reason             String?
+  lessonTopic        String?
   smsSent               Boolean                @default(false)
   approvalStatus        ScheduleApprovalStatus @default(APPROVED_LIVE)
   proposedById          String?

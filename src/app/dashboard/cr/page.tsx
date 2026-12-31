@@ -30,6 +30,10 @@ import {
 } from "@/components/ui/card";
 import { formatCourseLabel, formatTime12h } from "@/lib/utils";
 import { useLanguage, useToast } from "@/components/providers/app-providers";
+import {
+  ChapterCtTracker,
+  type ChapterTopicItem,
+} from "@/components/course/chapter-ct-tracker";
 
 function getTomorrowDateStr(): string {
   const d = new Date(Date.now() + 86400000);
@@ -43,6 +47,7 @@ interface NoticeItem {
   newStartTime: string | null;
   newEndTime: string | null;
   reason: string | null;
+  lessonTopic?: string | null;
   approvalStatus?: "PENDING_TEACHER" | "PENDING_CR" | "APPROVED_LIVE" | "REJECTED";
   proposedByRole?: string | null;
   teacherApprovedByName?: string | null;
@@ -92,9 +97,9 @@ export default function DedicatedCrPortalPage() {
       id: string;
       code: string;
       title: string;
-      syllabusTopics: Array<{ completed: boolean }>;
-      teacher: { name: string; isExternal?: boolean };
-      coTeachers?: Array<{ teacher: { name: string; isExternal?: boolean } }>;
+      syllabusTopics: ChapterTopicItem[];
+      teacher: { id?: string; name: string; isExternal?: boolean };
+      coTeachers?: Array<{ teacher: { id: string; name: string; isExternal?: boolean } }>;
     }>
   >([]);
   const [rooms, setRooms] = useState<Array<{ id: string; roomNumber: string }>>([]);
@@ -116,7 +121,16 @@ export default function DedicatedCrPortalPage() {
   const [propEnd, setPropEnd] = useState("11:00");
   const [propRoomId, setPropRoomId] = useState("");
   const [propReason, setPropReason] = useState("");
+  const [propLessonTopic, setPropLessonTopic] = useState("");
+  const [propDirectPublish, setPropDirectPublish] = useState(false);
   const [freeRooms, setFreeRooms] = useState<Array<{ id: string; roomNumber: string; capacity: number; hasProjector: boolean }>>([]);
+  const [occupiedRooms, setOccupiedRooms] = useState<
+    Array<{
+      id: string;
+      roomNumber: string;
+      conflict: { courseCode: string; batchName: string; time: string };
+    }>
+  >([]);
   const [findingRooms, setFindingRooms] = useState(false);
   const [submittingProposal, setSubmittingProposal] = useState(false);
 
@@ -202,6 +216,7 @@ export default function DedicatedCrPortalPage() {
       }
       const list = data.freeRooms || [];
       setFreeRooms(list);
+      setOccupiedRooms(data.occupiedRooms || []);
       if (list[0]) {
         setPropRoomId(list[0].id);
       }
@@ -244,6 +259,8 @@ export default function DedicatedCrPortalPage() {
           newEndTime: propType === "CANCEL" ? undefined : propEnd,
           roomId: propType === "CANCEL" ? undefined : propRoomId,
           reason: propReason.trim() || undefined,
+          lessonTopic: propLessonTopic.trim() || undefined,
+          publishDirectly: propDirectPublish,
         }),
       });
       const data = await res.json();
@@ -256,11 +273,17 @@ export default function DedicatedCrPortalPage() {
         return;
       }
       toast({
-        title: "Sent to Teacher(s) for Approval!",
-        description: `Once the Course Teacher approves, it will go LIVE to all students of your batch.`,
+        title: propDirectPublish
+          ? "Published Live Directly to Your Batch!"
+          : "Sent to Teacher(s) for Approval!",
+        description: propDirectPublish
+          ? `All students of your batch have been notified (Teacher informed FYI).`
+          : `Once the Course Teacher approves, it will go LIVE to all students of your batch.`,
         variant: "success",
       });
       setPropReason("");
+      setPropLessonTopic("");
+      setPropDirectPublish(false);
       loadCrPortal(selectedDate);
     } catch {
       toast({
@@ -411,7 +434,7 @@ export default function DedicatedCrPortalPage() {
             )}
           </CardTitle>
           <CardDescription>
-            Arrange tomorrow&apos;s room here and submit. The Course Teacher (including co-teachers &amp; guest faculty) gets an instant alert. Only after their approval does it go LIVE to your batch&apos;s students.
+            Standard booking priority: <strong>Master&apos;s → 4th Year → 3rd Year → 2nd Year → 1st Year</strong>. Click <strong>Find Free Rooms</strong> to see which rooms are already booked before choosing.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -504,6 +527,42 @@ export default function DedicatedCrPortalPage() {
               </div>
             )}
 
+            {occupiedRooms.length > 0 && (
+              <div className="rounded-lg border border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 text-[11px] space-y-1">
+                <p className="font-bold text-amber-900 dark:text-amber-200">
+                  Already Booked Rooms ({propDate}, {propStart}–{propEnd}):
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {occupiedRooms.map((r) => (
+                    <span
+                      key={r.id}
+                      className="inline-flex items-center gap-1 rounded bg-white dark:bg-card border border-amber-300 px-2 py-0.5 text-amber-950 dark:text-amber-100"
+                    >
+                      <strong>{r.roomNumber}:</strong> {r.conflict.courseCode} ({r.conflict.batchName})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Input
+              placeholder="Tomorrow's lesson topic / what students should prepare (optional)..."
+              value={propLessonTopic}
+              onChange={(e) => setPropLessonTopic(e.target.value)}
+              className="h-9 text-xs"
+            />
+
+            <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={propDirectPublish}
+                onChange={(e) => setPropDirectPublish(e.target.checked)}
+              />
+              <span>
+                Publish directly to my batch (skip teacher wait — teacher still gets FYI alert)
+              </span>
+            </label>
+
             <div className="flex flex-col sm:flex-row gap-2.5">
               <Input
                 placeholder="Note for teacher (e.g. Room 302 confirmed with Dept Office)"
@@ -523,7 +582,7 @@ export default function DedicatedCrPortalPage() {
                 ) : (
                   <Send className="h-3.5 w-3.5" />
                 )}
-                Send to Teacher for Approval
+                {propDirectPublish ? "Publish Directly to Batch" : "Send to Teacher for Approval"}
               </Button>
             </div>
           </form>
@@ -600,6 +659,11 @@ export default function DedicatedCrPortalPage() {
                         ? ` • Declined: ${n.rejectedReason}`
                         : ""}
                     </p>
+                    {n.lessonTopic && (
+                      <p className="text-xs text-[#0D4785] font-medium">
+                        📖 Topic / Prep: {n.lessonTopic}
+                      </p>
+                    )}
                   </div>
 
                   {status === "PENDING_CR" ? (
@@ -912,6 +976,13 @@ export default function DedicatedCrPortalPage() {
           </Card>
         </div>
       </div>
+      {/* 2. CHAPTERS, CO-TEACHER SPLIT & CT QUESTION BANK */}
+      {courses.length > 0 && (
+        <ChapterCtTracker
+          courses={courses}
+          onUpdated={() => loadCrPortal(selectedDate)}
+        />
+      )}
     </div>
   );
 }

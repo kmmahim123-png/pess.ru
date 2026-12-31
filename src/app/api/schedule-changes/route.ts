@@ -125,6 +125,7 @@ const scheduleChangeSchema = z.object({
     .nullable(),
   roomId: z.string().optional().nullable(),
   reason: z.string().max(250).optional().nullable(),
+  lessonTopic: z.string().max(500).optional().nullable(),
   sendSms: z.boolean().optional().default(false),
   publishDirectly: z.boolean().optional().default(false),
 });
@@ -163,6 +164,7 @@ export async function POST(req: Request) {
     newEndTime,
     roomId,
     reason,
+    lessonTopic,
     sendSms,
     publishDirectly,
   } = parsed.data;
@@ -371,7 +373,7 @@ export async function POST(req: Request) {
   const now = new Date();
   let initialStatus: "PENDING_TEACHER" | "PENDING_CR" | "APPROVED_LIVE";
   if (user.role === "CR") {
-    initialStatus = "PENDING_TEACHER";
+    initialStatus = publishDirectly ? "APPROVED_LIVE" : "PENDING_TEACHER";
   } else if (user.role === "ADMIN" && publishDirectly) {
     initialStatus = "APPROVED_LIVE";
   } else {
@@ -391,6 +393,7 @@ export async function POST(req: Request) {
       newStartTime: type === "CANCEL" ? null : newStartTime,
       newEndTime: type === "CANCEL" ? null : newEndTime,
       reason: reason?.trim() || null,
+      lessonTopic: lessonTopic?.trim() || null,
       smsSent: false,
       approvalStatus: initialStatus,
       proposedById: user.id,
@@ -483,12 +486,14 @@ export async function POST(req: Request) {
       }
     }
   } else if (initialStatus === "APPROVED_LIVE") {
-    // Admin direct publish -> notify CR + Batch Students immediately
+    // Direct publish (CR direct or Admin direct) -> notify Batch Students + Teacher(s) FYI
+    const teacherIds = await getCourseTeacherIds(course.id);
+    const topicNote = lessonTopic?.trim() ? ` Topic: ${lessonTopic.trim()}` : "";
     const [{ crs }, { studentsCount }] = await Promise.all([
       notifyBatchCRs({
         batchId: course.batchId,
         title: `📢 Live Schedule Update — ${course.code}`,
-        body: `${actionSummary}${reason ? ` • ${reason}` : ""}`,
+        body: `${actionSummary}${reason ? ` • ${reason}` : ""}${topicNote}`,
         type: "SCHEDULE_CHANGE",
         url: "/dashboard/cr",
         isUrgent: true,
@@ -497,12 +502,23 @@ export async function POST(req: Request) {
       notifyBatchStudents({
         batchId: course.batchId,
         title: `📢 ${course.code} Schedule Update`,
-        body: `${actionSummary}${reason ? ` • ${reason}` : ""}`,
+        body: `${actionSummary}${reason ? ` • ${reason}` : ""}${topicNote}`,
         type: "SCHEDULE_CHANGE",
         url: "/dashboard/student",
         isUrgent: true,
         scheduleChangeId: created.id,
       }),
+      user.role === "CR"
+        ? notifyCourseTeachers({
+            teacherIds,
+            title: `ℹ️ CR Published Direct Update — ${course.code}`,
+            body: `${user.name} (${course.batch.name} CR) directly posted: ${actionSummary}.${topicNote}`,
+            type: "SCHEDULE_LIVE",
+            url: "/dashboard",
+            isUrgent: false,
+            scheduleChangeId: created.id,
+          })
+        : Promise.resolve(),
     ]);
     notifiedCrsCount = crs.length;
     notifiedStudentsCount = studentsCount;
@@ -520,8 +536,13 @@ export async function POST(req: Request) {
 
 const patchSchema = z.object({
   id: z.string().min(1),
-  action: z.enum(["APPROVE", "REJECT"]).optional().default("APPROVE"),
+  action: z.enum(["APPROVE", "REJECT", "COUNTER"]).optional().default("APPROVE"),
   rejectedReason: z.string().max(250).optional().nullable(),
+  newStartTime: z.string().refine(isValidTimeStr, "Valid HH:MM start time").optional().nullable(),
+  newEndTime: z.string().refine(isValidTimeStr, "Valid HH:MM end time").optional().nullable(),
+  roomId: z.string().optional().nullable(),
+  lessonTopic: z.string().max(500).optional().nullable(),
+  reason: z.string().max(250).optional().nullable(),
 });
 
 // Two-Way Approval Handler:
@@ -548,7 +569,8 @@ export async function PATCH(req: Request) {
     );
   }
 
-  const { id, action, rejectedReason } = parsed.data;
+  const { id, action, rejectedReason, newStartTime, newEndTime, roomId, lessonTopic, reason } =
+    parsed.data;
   const existing = await prisma.scheduleChange.findUnique({
     where: { id },
     include: { course: true, batch: true, room: true },
@@ -618,11 +640,67 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, scheduleChange: updated });
   }
 
+  if (action === "COUNTER") {
+    const nextStatus =
+      user.role === "CR" ? "PENDING_TEACHER" : "PENDING_CR";
+    const counterData: Record<string, unknown> = {
+      approvalStatus: nextStatus,
+      proposedById: user.id,
+      proposedByRole: user.role,
+    };
+    if (newStartTime) counterData.newStartTime = newStartTime;
+    if (newEndTime) counterData.newEndTime = newEndTime;
+    if (roomId) counterData.roomId = roomId;
+    if (lessonTopic !== undefined) counterData.lessonTopic = lessonTopic?.trim() || null;
+    if (reason !== undefined) counterData.reason = reason?.trim() || null;
+
+    const updated = await prisma.scheduleChange.update({
+      where: { id },
+      data: counterData,
+      include: { course: true, batch: true, room: true },
+    });
+
+    const newTimeLabel = updated.newStartTime
+      ? ` (${formatTime12h(updated.newStartTime)}–${formatTime12h(updated.newEndTime)})`
+      : "";
+    const newRoomLabel = updated.room?.roomNumber ? ` • ${updated.room.roomNumber}` : "";
+
+    if (nextStatus === "PENDING_CR") {
+      await notifyBatchCRs({
+        batchId: existing.batchId,
+        title: `🔁 Teacher Suggested New Time — ${existing.course.code}`,
+        body: `${user.name} suggested ${dateLabel}${newTimeLabel}${newRoomLabel}.${
+          updated.lessonTopic ? ` Topic: ${updated.lessonTopic}` : ""
+        } Tap to Approve or adjust.`,
+        type: "SCHEDULE_COUNTER",
+        url: "/dashboard/cr",
+        isUrgent: true,
+        scheduleChangeId: existing.id,
+      });
+    } else {
+      const teacherIds = await getCourseTeacherIds(existing.courseId);
+      await notifyCourseTeachers({
+        teacherIds,
+        title: `🔁 CR Counter-Proposed Time — ${existing.course.code}`,
+        body: `${user.name} (${existing.batch.name} CR) proposed ${dateLabel}${newTimeLabel}${newRoomLabel}. Tap to Approve or adjust.`,
+        type: "SCHEDULE_COUNTER",
+        url: "/dashboard",
+        isUrgent: true,
+        scheduleChangeId: existing.id,
+      });
+    }
+
+    return NextResponse.json({ ok: true, scheduleChange: updated });
+  }
+
   // APPROVE -> transitions to APPROVED_LIVE (Both Teacher & CR confirmed!)
   const now = new Date();
   const updateData: Record<string, unknown> = {
     approvalStatus: "APPROVED_LIVE",
   };
+  if (lessonTopic !== undefined) {
+    updateData.lessonTopic = lessonTopic?.trim() || null;
+  }
   if (isCourseTeacher || (isAdmin && !existing.teacherApprovedAt)) {
     updateData.teacherApprovedAt = now;
     updateData.teacherApprovedByName = user.name;

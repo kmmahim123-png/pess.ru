@@ -158,6 +158,19 @@ const updateCourseSchema = z.object({
         id: z.string(),
         title: z.string().min(1),
         completed: z.boolean(),
+        assignedTeacherId: z.string().optional().nullable(),
+        assignedTeacherName: z.string().optional().nullable(),
+        hasCt: z.boolean().optional().default(false),
+        ctQuestions: z
+          .array(
+            z.object({
+              id: z.string(),
+              text: z.string().min(1),
+              createdAt: z.string().optional(),
+            })
+          )
+          .optional()
+          .default([]),
       })
     )
     .optional(),
@@ -168,7 +181,7 @@ const updateCourseSchema = z.object({
 
 export async function PATCH(req: Request) {
   const user = await getCurrentUser();
-  if (!user || (user.role !== "TEACHER" && user.role !== "ADMIN")) {
+  if (!user || user.role === "STUDENT") {
     return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   }
 
@@ -194,7 +207,24 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: false, error: "Course not found" }, { status: 404 });
   }
 
-  if (user.role === "TEACHER") {
+  if (user.role === "CR") {
+    if (!user.batchId || existing.batchId !== user.batchId) {
+      return NextResponse.json(
+        { ok: false, error: "CRs can only update chapter progress for their own batch" },
+        { status: 403 }
+      );
+    }
+    if (
+      parsed.data.attendanceMaxMarks !== undefined ||
+      parsed.data.collegiateThreshold !== undefined ||
+      parsed.data.nonCollegiateThreshold !== undefined
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "Only teachers can change attendance marks or thresholds" },
+        { status: 403 }
+      );
+    }
+  } else if (user.role === "TEACHER") {
     const allowed = await isTeacherAssignedToCourse(existing.id, user.id);
     if (!allowed) {
       return NextResponse.json(
