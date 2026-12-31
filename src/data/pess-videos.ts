@@ -157,6 +157,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "11_PESS_11_Sports_Psychology.mp4",
     durationSec: 31.13,
     sizeMb: 16.73,
+    youtubeId: "y3MggS6qGEs",
     script:
       "ফাইনাল ম্যাচের মানসিক চাপ জয় করার বিজ্ঞানই হলো স্পোর্টস সাইকোলজি। এখানে অ্যাংজাইটি কমানো, ভিজ্যুয়ালাইজেশন, সেলফ-টক ও টিম কোহেশন তৈরির কৌশল শেখানো হয়।",
   },
@@ -168,6 +169,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "12_PESS_12_Jobs_In_Bangladesh.mp4",
     durationSec: 40.8,
     sizeMb: 23.01,
+    youtubeId: "7SdDKSYwvGk",
     script:
       "বাংলাদেশে BKSP, জাতীয় ক্রীড়া পরিষদ, জেলা ক্রীড়া সংস্থা, সেনা-নৌ-বিমান বাহিনীর ফিটনেস ও ট্রেনিং উইং, BCB, BFF এবং প্রফেশনাল ক্লাবে ফিটনেস ট্রেনার ও পারফরম্যান্স অ্যানালিস্ট হিসেবে কাজের সুযোগ রয়েছে।",
   },
@@ -179,6 +181,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "13_PESS_13_6_High_Salary_Jobs.mp4",
     durationSec: 39.6,
     sizeMb: 16.47,
+    youtubeId: "RS3YRczUXdc",
     script:
       "বিসিএস ও এনটিআরসিএ ছাড়াও ৬টি বড় ক্যারিয়ার: ১. হাই-পারফরম্যান্স ফিটনেস ও স্ট্রেংথ কোচ, ২. স্পোর্টস নিউট্রিশন কনসালট্যান্ট, ৩. রিহ্যাব ও থেরাপিউটিক এক্সারসাইজ স্পেশালিস্ট, ৪. ইভেন্ট ম্যানেজমেন্ট ও স্পোর্টস মার্কেটিং, ৫. স্পোর্টস জার্নালিজম, ৬. কর্পোরেট ওয়েলনেস ডিরেক্টর।",
   },
@@ -190,6 +193,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "14_PESS_14_Fitness_Rehab_Demand.mp4",
     durationSec: 38.4,
     sizeMb: 16.82,
+    youtubeId: "gPXNJn7wPDI",
     script:
       "ঢাকা, চট্টগ্রাম, রাজশাহীসহ বড় শহরগুলোতে আধুনিক জিম, ওয়েলনেস সেন্টার ও ফিজিওথেরাপি ক্লিনিকে বিজ্ঞানসম্মত ডিগ্রিধারী প্রশিক্ষকের প্রচুর চাহিদা রয়েছে। রোগ, বয়স ও ইনজুরি বুঝে নিরাপদ এক্সারসাইজ প্রেসক্রাইব করার দক্ষতাই আপনাকে এগিয়ে রাখবে।",
   },
@@ -201,6 +205,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "15_PESS_15_Journalism_Analytics_Coaching.mp4",
     durationSec: 29.53,
     sizeMb: 12.44,
+    youtubeId: "CeQqtAwlkhU",
     script:
       "স্পোর্টস জার্নালিজম এবং স্ট্যাটিসটিক্স ইন স্পোর্টস কোর্সগুলোর মাধ্যমে টিভি চ্যানেল, অনলাইন স্পোর্টস পোর্টাল, ডেটা অ্যানালিস্ট এবং FIFA/ICC কোচিং লাইসেন্স পাওয়ার পথ সহজ হয়।",
   },
@@ -212,6 +217,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "16_PESS_16_University_Faculty.mp4",
     durationSec: 41.5,
     sizeMb: 20.25,
+    youtubeId: "lQI72Y48qdk",
     script:
       "রাজশাহী বিশ্ববিদ্যালয়, যবিপ্রবি, ঢাকা বিশ্ববিদ্যালয়সহ বিভিন্ন বিশ্ববিদ্যালয়ে PESS বিভাগ সম্প্রসারিত হচ্ছে। রাবির বর্তমান PESS ফ্যাকাল্টির একাধিক তরুণ শিক্ষক এই বিভাগেরই প্রাক্তন মেধাবী শিক্ষার্থী।",
   },
@@ -223,6 +229,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "17_PESS_17_Global_Job_Market.mp4",
     durationSec: 36.77,
     sizeMb: 15.6,
+    youtubeId: "ST2xEKbEqnI",
     script:
       "অস্ট্রেলিয়া, যুক্তরাজ্য, আমেরিকা, কানাডা ও ইউরোপে প্রতিটি পেশাদার ক্লাব, স্কুল, হাসপাতাল এবং মিলিটারি একাডেমিতে সার্টিফায়েড স্পোর্টস সায়েন্টিস্ট থাকা বাধ্যতামূলক।",
   },
@@ -234,6 +241,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "18_PESS_18_Clinical_Exercise_Physiologist.mp4",
     durationSec: 33.63,
     sizeMb: 11.99,
+    youtubeId: "CXHI7VPtGNM",
     script:
       "যুক্তরাজ্যের NHS বা অস্ট্রেলিয়ার হাসপাতালগুলোতে হৃদরোগ, ডায়াবেটিস ও স্ট্রোক পরবর্তী রিকভারিতে ডাক্তারদের পাশাপাশি ক্লিনিক্যাল এক্সারসাইজ ফিজিওলজিস্টরা কাজ করেন।",
   },
@@ -245,6 +253,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "19_PESS_19_Performance_Analyst.mp4",
     durationSec: 32.5,
     sizeMb: 17.07,
+    youtubeId: "2GqtgiwyiAI",
     script:
       "প্রিমিয়ার লিগ, আইপিএল বা অলিম্পিকে খেলোয়াড়দের GPS ট্র্যাকারের গতি, হার্ট রেট ও মাসল লোডের ডেটা বিশ্লেষণ করেন পারফরম্যান্স অ্যানালিস্ট ও বায়োমেকানিস্টরা।",
   },
@@ -256,6 +265,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "20_PESS_20_Scholarship_Roadmap.mp4",
     durationSec: 46.4,
     sizeMb: 21.25,
+    youtubeId: "tkUKwyqB_wQ",
     script:
       "প্রথম বর্ষ থেকেই ৪টি কাজ করুন: ১. CGPA ৩.৫+ রাখা, ২. ৪র্থ বর্ষ/মাস্টার্সের থিসিস জার্নালে প্রকাশ, ৩. বায়োমেকানিক্স/ফিজিওলজি/নিউট্রিশনে দক্ষতা, ৪. IELTS সম্পন্ন করে Commonwealth, DAAD বা CSC স্কলারশিপে আবেদন।",
   },

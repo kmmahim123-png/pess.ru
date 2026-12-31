@@ -176,6 +176,7 @@ export default function PessRajshahiPublicWebsite() {
     { href: "#programs", label: "Programs" },
     { href: "#faculty", label: "Faculty" },
     { href: "#research", label: "Research" },
+    { href: "#videos", label: "FAQ Videos" },
   ];
 
   const scrollToTop = () => {
@@ -383,6 +384,16 @@ export default function PessRajshahiPublicWebsite() {
                     className="rounded-full border-white/35 bg-[#002648]/60 backdrop-blur-sm text-white hover:bg-white/15 px-5 h-10 text-xs sm:text-sm"
                   >
                     Admission &amp; Practical Guide
+                  </Button>
+                </a>
+                <a href="#videos">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="rounded-full border-[#F4C327]/70 bg-[#002648]/70 backdrop-blur-sm text-[#F4C327] hover:bg-[#F4C327] hover:text-[#002244] px-5 h-10 text-xs sm:text-sm gap-1.5 font-semibold"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Have Questions? Watch Videos</span>
                   </Button>
                 </a>
               </div>
@@ -1413,7 +1424,16 @@ export default function PessRajshahiPublicWebsite() {
               Academic lectures run Sunday–Thursday across Rooms 303, 304, 406, 413,
               the Sports Science Laboratory, and the RU Central Stadium &amp; Gymnasium.
             </p>
-            <div className="flex justify-end pt-1">
+            <div className="flex justify-end gap-2 pt-1">
+              <a href="#videos" onClick={() => setTourOpen(false)}>
+                <Button
+                  variant="outline"
+                  className="rounded-full text-xs border-[#003B6F]/30 text-[#003B6F] gap-1.5"
+                >
+                  <Play className="h-3 w-3 fill-current" />
+                  Watch FAQ Videos
+                </Button>
+              </a>
               <Link href="/login">
                 <Button className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold text-xs">
                   Open DeptSync RU Portal
