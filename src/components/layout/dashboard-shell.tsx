@@ -515,25 +515,25 @@ export function DashboardShell({
               </Button>
             )}
 
-            {/* Calendar Quick Shortcut Icon */}
+            {/* Calendar Quick Shortcut Icon (desktop/tablet; mobile already has Routine tab in bottom bar) */}
             <Link
               href="/dashboard/routine"
-              className="p-2 rounded-lg text-white/90 hover:bg-white/15 hover:text-white transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-lg text-white/90 hover:bg-white/15 hover:text-white transition-colors"
               aria-label="Weekly Calendar & Routine"
               title="Weekly Calendar & Routine"
             >
               <CalendarDays className="h-[19px] w-[19px]" />
             </Link>
 
-            {/* Quick Mobile Sign Out Icon (always reachable without opening drawer) */}
+            {/* Quick Mobile Sign Out Icon (always visible on phones) */}
             <button
               type="button"
               onClick={handleLogout}
-              className="lg:hidden p-2 rounded-lg text-white/90 hover:bg-red-500/30 hover:text-white transition-colors"
+              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg bg-white/10 text-white hover:bg-red-500/40 transition-colors shrink-0"
               aria-label="Sign Out"
               title={t("Sign Out", "লগআউট")}
             >
-              <LogOut className="h-[19px] w-[19px]" />
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
 
             {/* Notification Bell */}
@@ -743,95 +743,6 @@ export function DashboardShell({
           </div>
         </aside>
 
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div
-              className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <div className="relative z-10 w-72 max-w-[82vw] bg-card h-[100dvh] flex flex-col shadow-2xl overflow-hidden">
-              {/* Fixed Drawer Header */}
-              <div className="shrink-0 p-4 pb-3 border-b flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-full bg-[#EBF3FC] p-1 flex items-center justify-center">
-                    <img
-                      src="/logo.png"
-                      alt="Logo"
-                      className="h-6 w-6 object-contain"
-                    />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-foreground">
-                      DeptSync RU
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">
-                      Dept. of PESS, RU
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <X className="h-5 w-5 text-muted-foreground" />
-                </button>
-              </div>
-
-              {/* Scrollable Middle Area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                <InstallPwaButton className="w-full" />
-
-                <nav className="space-y-1">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const active =
-                      item.href === "/dashboard"
-                        ? pathname === "/dashboard"
-                        : pathname.startsWith(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
-                          active
-                            ? "bg-[#EBF3FC] dark:bg-primary/15 text-[#0D4785] dark:text-primary font-bold"
-                            : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span>{t(item.en, item.bn)}</span>
-                      </Link>
-                    );
-                  })}
-                </nav>
-              </div>
-
-              {/* ALWAYS-VISIBLE Pinned Footer with Sign Out */}
-              <div className="shrink-0 p-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t bg-card space-y-2.5">
-                <div>
-                  <p className="text-xs font-semibold text-foreground truncate">
-                    {user.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground tabular-nums">
-                    {user.phone}
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full border-red-300 bg-red-50/70 text-destructive hover:bg-red-100 hover:text-destructive font-bold"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="h-4 w-4" />
-                  {t("Sign Out", "লগআউট")}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Main Floating Workspace Canvas */}
         <main key={pathname} className="flex-1 min-w-0 w-full animate-workspace-enter">
           {isExecutiveDashboard ? (
@@ -843,6 +754,97 @@ export function DashboardShell({
           )}
         </main>
       </div>
+
+      {/* Mobile Drawer — Rendered at ROOT level with z-[9999] so header & bottom bar NEVER cover it */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-[9999] lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[85vw] bg-card h-[100dvh] flex flex-col shadow-2xl overflow-hidden">
+            {/* Fixed Drawer Header */}
+            <div className="shrink-0 p-4 pb-3 border-b flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-full bg-[#EBF3FC] p-1 flex items-center justify-center">
+                  <img
+                    src="/logo.png"
+                    alt="Logo"
+                    className="h-6 w-6 object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-foreground">
+                    DeptSync RU
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Dept. of PESS, RU
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-muted"
+                aria-label="Close menu"
+              >
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Scrollable Middle Area */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
+              <InstallPwaButton className="w-full" />
+
+              <nav className="space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    item.href === "/dashboard"
+                      ? pathname === "/dashboard"
+                      : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
+                        active
+                          ? "bg-[#EBF3FC] dark:bg-primary/15 text-[#0D4785] dark:text-primary font-bold"
+                          : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{t(item.en, item.bn)}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* ALWAYS-VISIBLE Pinned Footer with Sign Out */}
+            <div className="shrink-0 p-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t bg-card space-y-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+              <div>
+                <p className="text-xs font-semibold text-foreground truncate">
+                  {user.name}
+                </p>
+                <p className="text-[11px] text-muted-foreground tabular-nums">
+                  {user.phone}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full h-10 border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800 font-bold"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-4 w-4" />
+                {t("Sign Out / লগআউট", "লগআউট (Sign Out)")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Bottom Bar */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border/80 bg-card/95 backdrop-blur-md px-1 py-1.5 grid grid-cols-5 gap-0.5 shadow-[0_-4px_16px_rgba(13,71,133,0.06)]">

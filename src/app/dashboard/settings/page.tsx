@@ -10,6 +10,7 @@ import {
   KeyRound,
   Languages,
   Loader2,
+  LogOut,
   Moon,
   Save,
   Smartphone,
@@ -588,6 +589,39 @@ export default function SettingsAndPushTestPage() {
               Save Preferences &amp; Profile
             </Button>
           </form>
+        </CardContent>
+      </Card>
+
+      {/* Dedicated Always-Accessible Sign Out Card (Mobile + Desktop) */}
+      <Card className="border-red-300/70 bg-red-50/40 dark:bg-red-950/20">
+        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-bold text-sm text-foreground">
+              {t("Sign Out of Account", "অ্যাকাউন্ট থেকে লগআউট করুন")}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {name ? `${name} (${phone})` : phone}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full sm:w-auto border-red-400 bg-red-600 hover:bg-red-700 text-white hover:text-white font-bold gap-2"
+            onClick={async () => {
+              try {
+                if (typeof window !== "undefined" && "caches" in window) {
+                  await window.caches.delete("deptsync-ru-api-v1");
+                }
+              } catch {
+                // ignore
+              }
+              await fetch("/api/auth/logout", { method: "POST" });
+              window.location.href = "/login";
+            }}
+          >
+            <LogOut className="h-4 w-4" />
+            {t("Sign Out / লগআউট", "লগআউট (Sign Out)")}
+          </Button>
         </CardContent>
       </Card>
     </div>
