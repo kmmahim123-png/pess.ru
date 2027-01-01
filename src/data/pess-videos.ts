@@ -277,6 +277,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "21_PESS_21_RU_OMR_Bubble.mp4",
     durationSec: 47.3,
     sizeMb: 25.62,
+    youtubeId: "Soz-ETidTF0",
     script:
       "রাবি ভর্তি পরীক্ষায় C ইউনিট এবং A ইউনিটের OMR উত্তরপত্রে 'শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান' অপশনের বৃত্তটি অবশ্যই ভরাট করতে হবে। MCQ পাস করলে ও বৃত্ত ভরাট থাকলে তবেই ব্যবহারিক পরীক্ষার সুযোগ পাবেন।",
   },
@@ -288,6 +289,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "22_PESS_22_RU_4_Practical_Events.mp4",
     durationSec: 39.57,
     sizeMb: 24.52,
+    youtubeId: "RVbT0jCnRkk",
     script:
       "ব্যবহারিক পরীক্ষায় ৪টি ইভেন্ট নেওয়া হয়: ১. ১০০ মিটার স্প্রিন্ট, ২. ২০০/৪০০ মিটার স্প্রিন্ট, ৩. লং জাম্প, ৪. শট পুট। দৌড়ে গ্রুপে প্রথম হওয়া নয়, আপনার ব্যক্তিগত স্টপওয়াচ টাইমিং কাউন্ট করা হয়।",
   },
@@ -299,6 +301,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "23_PESS_23_Long_Jump_Shot_Put_Scoring.mp4",
     durationSec: 35.3,
     sizeMb: 21.3,
+    youtubeId: "pG3K5BPIDbE",
     script:
       "লং জাম্প ও শট পুটে গড় নয়—সর্বোচ্চ ৩টি সুযোগের মধ্যে আপনার সবচেয়ে সেরা বা দীর্ঘতম ১টি জাম্প/থ্রো-এর দূরত্বই চূড়ান্ত স্কোর হিসেবে গণ্য করা হয়।",
   },
@@ -310,6 +313,7 @@ export const PESS_VIDEOS: PessVideoItem[] = [
     filename: "24_PESS_24_Practical_Exam_Mistakes.mp4",
     durationSec: 47.1,
     sizeMb: 25.82,
+    youtubeId: "fJGLTbFs2v0",
     script:
       "দৌড়ের সময় নিজের ট্র্যাকের লেনের বাইরে যাবেন না, বাঁশি বা ফায়ার করার আগে দৌড় শুরু করবেন না, টি-শার্ট, ট্রাউজার ও হালকা কেডস পরবেন, ৪ ঘণ্টা আগে ভারী খাবার খাবেন, ওয়ার্ম-আপ করবেন এবং স্যারদের নির্দেশনা শুনবেন।",
   },
