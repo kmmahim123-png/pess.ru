@@ -897,58 +897,22 @@ export default function PessRajshahiPublicWebsite() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            {/* Featured Large Group Photo */}
-            <button
-              type="button"
-              onClick={() => setActivePhoto(DEPT_GALLERY_PHOTOS[0])}
-              className="md:col-span-6 group relative rounded-2xl overflow-hidden border border-[#003B6F]/10 shadow-sm text-left h-64 sm:h-80 md:h-[360px]"
-            >
-              <img
-                src={DEPT_GALLERY_PHOTOS[0].src}
-                alt={DEPT_GALLERY_PHOTOS[0].title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#001D38]/85 via-[#001D38]/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4C327] text-[#002244] mb-2">
-                  Featured
-                </span>
-                <h3 className="text-base sm:text-lg font-bold">
-                  {DEPT_GALLERY_PHOTOS[0].title}
-                </h3>
-                <p className="text-xs text-blue-100/90 mt-0.5">
-                  {DEPT_GALLERY_PHOTOS[0].subtitle}
-                </p>
-              </div>
-            </button>
-
-            {/* 5 Supporting Photos */}
-            <div className="md:col-span-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-4">
-              {DEPT_GALLERY_PHOTOS.slice(1).map((photo) => (
-                <button
-                  key={photo.src}
-                  type="button"
-                  onClick={() => setActivePhoto(photo)}
-                  className="group relative rounded-2xl overflow-hidden border border-[#003B6F]/10 shadow-sm text-left h-40 sm:h-44 md:h-[172px]"
-                >
-                  <img
-                    src={photo.src}
-                    alt={photo.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#001D38]/85 via-[#001D38]/15 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                    <h3 className="text-xs sm:text-sm font-bold leading-snug line-clamp-1">
-                      {photo.title}
-                    </h3>
-                    <p className="text-[11px] text-blue-100/80 line-clamp-1">
-                      {photo.subtitle}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+            {DEPT_GALLERY_PHOTOS.map((photo) => (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => setActivePhoto(photo)}
+                aria-label={`View photo: ${photo.title}`}
+                className="group relative rounded-2xl overflow-hidden border border-[#003B6F]/10 shadow-sm hover:shadow-lg transition-all aspect-[4/3] bg-[#F6F4EE]"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.title}
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                />
+              </button>
+            ))}
           </div>
         </div>
       </section>
