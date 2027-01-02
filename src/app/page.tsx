@@ -284,115 +284,115 @@ export default function PessRajshahiPublicWebsite() {
       </header>
 
       {/* ===================================================================== */}
-      {/* 2. CLEAN CINEMATIC DRIFTING-CLOUD RAJSHAHI UNIVERSITY HERO            */}
+      {/* 2. CINEMATIC LAYERED RAJSHAHI UNIVERSITY ADMINISTRATION HERO          */}
       {/* ===================================================================== */}
-      <section className="relative bg-[#003B6F] text-white overflow-hidden min-h-[560px] sm:min-h-[670px] flex flex-col justify-between">
-        {/* Static Rajshahi University Administration Building Hero (No Zoom Pan) */}
+      <section className="relative bg-[#003B6F] text-white overflow-hidden min-h-[650px] sm:min-h-[680px] lg:h-[min(calc(100vh-70px),800px)] lg:min-h-[660px] flex flex-col justify-end">
+        {/* Layer 0: Clean Full-Frame Rajshahi University Administration Building */}
         <img
           src="/images/ru-campus-hero.jpg"
-          alt="University of Rajshahi Administration Building & Dr. Shamsuzzoha Memorial"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          alt="University of Rajshahi Administration Building"
+          className="absolute inset-0 w-full h-full object-cover object-[center_44%] select-none"
         />
 
-        {/* Deep Blue Sky Blend at Top + Bottom Edge Vignette */}
+        {/* Layer 1: Seamless Royal Blue Sky Blend from Header */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#003B6F]/90 via-[#003B6F]/45 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-64 sm:h-72 bg-gradient-to-t from-[#001428]/95 via-[#001D38]/65 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-36 sm:h-48 bg-gradient-to-b from-[#003B6F] via-[#003B6F]/55 to-transparent z-[5]"
         />
 
-        {/* Layered Drifting Clouds Flying Across the Sky (Left -> Right) */}
+        {/* Subtle Atmospheric Sky Shimmer (Behind Text & Spire) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[52%] overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[44%] overflow-hidden z-[6]"
         >
-          {/* Cloud Layer 1 (High & Slow) */}
-          <div className="animate-cloud-slow absolute top-3 left-0 w-[340px] sm:w-[460px] h-24">
-            <div className="absolute left-6 top-6 w-44 h-14 rounded-full bg-white/30 blur-xl" />
-            <div className="absolute left-20 top-1 w-36 h-16 rounded-full bg-white/40 blur-lg" />
-            <div className="absolute left-40 top-5 w-48 h-14 rounded-full bg-white/25 blur-xl" />
+          <div className="animate-cloud-slow absolute top-4 left-0 w-[340px] sm:w-[480px] h-24 opacity-40">
+            <div className="absolute left-6 top-6 w-44 h-12 rounded-full bg-white/25 blur-2xl" />
+            <div className="absolute left-24 top-2 w-40 h-14 rounded-full bg-white/30 blur-xl" />
           </div>
-
-          {/* Cloud Layer 2 (Mid Sky) */}
-          <div className="animate-cloud-medium absolute top-16 sm:top-20 left-0 w-[380px] sm:w-[520px] h-28">
-            <div className="absolute left-4 top-8 w-52 h-16 rounded-full bg-white/35 blur-xl" />
-            <div className="absolute left-24 top-2 w-44 h-20 rounded-full bg-white/45 blur-lg" />
-            <div className="absolute left-48 top-7 w-56 h-16 rounded-full bg-white/30 blur-xl" />
-          </div>
-
-          {/* Cloud Layer 3 (Soft Wispy Foreground Cloud) */}
-          <div className="animate-cloud-fast absolute top-28 sm:top-36 left-0 w-[300px] sm:w-[420px] h-20">
-            <div className="absolute left-2 top-5 w-40 h-12 rounded-full bg-white/25 blur-xl" />
-            <div className="absolute left-24 top-1 w-48 h-14 rounded-full bg-white/35 blur-lg" />
-          </div>
-
-          {/* Drifting Sunlight Shimmer */}
-          <div className="animate-sky-shimmer absolute -top-20 left-0 w-[140%] h-64 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-3xl" />
+          <div className="animate-sky-shimmer absolute -top-20 left-0 w-[140%] h-56 bg-gradient-to-r from-transparent via-white/15 to-transparent blur-3xl" />
         </div>
 
-        {/* Giant Crisp RAJSHAHI UNIVERSITY + Department Title in the Upper Sky */}
+        {/* Layer 2: Giant Architectural Title Sitting Behind the Central Spire */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none relative z-10 pt-6 sm:pt-10 px-4 text-center overflow-hidden"
+          className="pointer-events-none select-none absolute inset-x-0 top-[25%] sm:top-[22.5%] lg:top-[21.5%] z-10 px-2 sm:px-6 text-center"
         >
-          <p className="font-serif font-extrabold tracking-[0.04em] text-[8.8vw] sm:text-[6.2vw] leading-none text-white/95 uppercase drop-shadow-[0_4px_20px_rgba(0,20,45,0.45)]">
+          <p className="font-serif font-extrabold uppercase whitespace-nowrap tracking-[0.03em] sm:tracking-[0.04em] text-[6.7vw] sm:text-[7.3vw] lg:text-[min(7.2vw,108px)] leading-[0.95] text-white/[0.95] drop-shadow-[0_6px_26px_rgba(0,22,52,0.5)]">
             RAJSHAHI UNIVERSITY
           </p>
-          <p className="mt-1.5 text-[10px] sm:text-sm md:text-base font-semibold tracking-[0.2em] text-white/95 uppercase drop-shadow-[0_2px_10px_rgba(0,20,45,0.55)]">
+        </div>
+
+        {/* Layer 3: Foreground Central Spire Cutout (Pixel-Locked for 3D Depth) */}
+        <img
+          src="/images/ru-campus-tower-cutout.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_44%] z-20"
+        />
+
+        {/* Layer 4: Crisp Department Subtitle Resting Above the Building Roofline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 top-[31.5%] sm:top-[36%] lg:top-[37.5%] z-[25] px-3 sm:px-4 text-center"
+        >
+          <p className="font-serif font-bold uppercase tracking-[0.04em] sm:tracking-[0.08em] lg:tracking-[0.1em] text-[9.5px] sm:text-sm md:text-base lg:text-[20px] text-white drop-shadow-[0_2px_12px_rgba(0,14,34,0.92)]">
             Department of Physical Education &amp; Sports Science
           </p>
         </div>
 
-        {/* Bottom-Anchored Lockup Matching Reference */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-9 sm:pb-12 pt-44 sm:pt-56">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-1.5">
-              <p className="text-sm sm:text-base font-semibold text-blue-100/95 drop-shadow">
+        {/* Layer 5: Bottom Vignette (Higher Scrim on Mobile, Lower on Desktop to Keep Building Bright) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] sm:h-64 lg:h-[260px] bg-gradient-to-t from-[#000B16]/95 via-[#00162C]/75 sm:via-[#00162C]/60 to-transparent z-[22]"
+        />
+
+        {/* Layer 6: Bottom-Anchored Institutional Lockup & Campus Tour Trigger */}
+        <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8 pt-[305px] sm:pt-72">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
+            <div className="max-w-3xl space-y-0.5 sm:space-y-1">
+              <p className="text-xs sm:text-[15px] font-semibold text-blue-100/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)]">
                 রাজশাহী বিশ্ববিদ্যালয়
               </p>
-              <h1 className="font-serif text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
+              <h1 className="font-serif text-xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
                 UNIVERSITY OF RAJSHAHI
               </h1>
-              <p className="text-xs sm:text-sm font-bold tracking-wide text-white/95 uppercase drop-shadow">
+              <p className="font-serif text-[11px] sm:text-[13px] lg:text-sm font-bold tracking-[0.04em] text-white/95 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
                 Department of Physical Education &amp; Sports Science
               </p>
-              <p className="text-sm sm:text-base font-semibold text-[#F4C327] drop-shadow">
+              <p className="text-xs sm:text-[15px] font-semibold text-[#F4C327] drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
                 শারীরিক শিক্ষা ও ক্রীড়া বিজ্ঞান বিভাগ
               </p>
-              <p className="text-[11px] sm:text-xs text-blue-100/85 pt-0.5">
-                The Seat of Academic Excellence · Est. 1953 · Dept. of PESS (Est. 2015)
+              <p className="text-[11px] sm:text-xs text-blue-100/85 pt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                The Seat of Academic Excellence · Established 1953 · Dept. of PESS (Est. 2015)
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-3">
+              <div className="flex flex-wrap items-center gap-2 pt-2.5">
                 <Link href="/login">
                   <Button
-                    size="lg"
-                    className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold px-6 h-10 shadow-lg gap-2 text-xs sm:text-sm"
+                    size="sm"
+                    className="rounded-full bg-[#F4C327] hover:bg-[#e5b51f] text-[#002244] font-semibold px-4 h-9 shadow-lg gap-1.5 text-xs sm:text-[13px]"
                   >
                     <FourDotDiamond className="h-3 w-3" />
                     <span>Open DeptSync RU</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
                 <a href="#admission">
                   <Button
-                    size="lg"
+                    size="sm"
                     variant="outline"
-                    className="rounded-full border-white/35 bg-[#002648]/60 backdrop-blur-sm text-white hover:bg-white/15 px-5 h-10 text-xs sm:text-sm"
+                    className="rounded-full border-white/35 bg-[#00203E]/70 backdrop-blur-sm text-white hover:bg-white/15 px-4 h-9 text-xs sm:text-[13px]"
                   >
                     Admission &amp; Practical Guide
                   </Button>
                 </a>
                 <a href="#videos">
                   <Button
-                    size="lg"
+                    size="sm"
                     variant="outline"
-                    className="rounded-full border-[#F4C327]/70 bg-[#002648]/70 backdrop-blur-sm text-[#F4C327] hover:bg-[#F4C327] hover:text-[#002244] px-5 h-10 text-xs sm:text-sm gap-1.5 font-semibold"
+                    className="rounded-full border-[#F4C327]/75 bg-[#00203E]/75 backdrop-blur-sm text-[#F4C327] hover:bg-[#F4C327] hover:text-[#002244] px-4 h-9 text-xs sm:text-[13px] gap-1.5 font-semibold"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <Play className="h-3 w-3 fill-current" />
                     <span>Have Questions? Watch Videos</span>
                   </Button>
                 </a>
@@ -402,10 +402,10 @@ export default function PessRajshahiPublicWebsite() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="self-start md:self-end inline-flex flex-col items-center gap-1.5 text-white hover:text-[#F4C327] transition-colors shrink-0"
+              className="self-start md:self-end inline-flex flex-row md:flex-col items-center gap-2.5 md:gap-1.5 text-white hover:text-[#F4C327] transition-colors shrink-0 group pt-1 md:pt-0"
             >
-              <span className="h-12 w-12 rounded-full border-2 border-white/80 bg-[#002648]/50 backdrop-blur-md flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
-                <Play className="h-4 w-4 fill-current ml-0.5" />
+              <span className="h-10 w-10 md:h-12 md:w-12 rounded-full border-2 border-white/85 bg-[#001830]/55 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:scale-105 group-hover:border-[#F4C327] transition-all">
+                <Play className="h-3.5 w-3.5 md:h-4 md:w-4 fill-current ml-0.5" />
               </span>
               <span className="text-xs font-medium tracking-wide drop-shadow">
                 Campus Tour | ক্যাম্পাস ট্যুর
